@@ -6884,3 +6884,100 @@ body {
     animation: none !important;
   }
 }
+
+/* Epilogue: chimney smoke, swaying trees, hair locks moving out of step */
+.epilogue-smoke circle {
+  animation: epilogue-smoke 4s ease-out infinite;
+}
+
+.epilogue-smoke circle:nth-child(2) { animation-delay: -1.3s; }
+.epilogue-smoke circle:nth-child(3) { animation-delay: -2.6s; }
+
+@keyframes epilogue-smoke {
+  0% { opacity: 0; transform: translate(0, 4px); }
+  30% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(6px, -10px); }
+}
+
+.epilogue-tree {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: epilogue-tree 6s ease-in-out infinite alternate;
+}
+
+@keyframes epilogue-tree {
+  from { transform: skewX(-1.2deg); }
+  to { transform: skewX(1.6deg); }
+}
+
+.epilogue-hair--strands-1 { animation-duration: 2.1s; animation-delay: -0.7s; }
+.epilogue-hair--strands-2 { animation-duration: 2.7s; animation-delay: -1.4s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .epilogue-smoke circle,
+  .epilogue-tree {
+    animation: none !important;
+  }
+}
+
+/* Horse cart: trotting legs (diagonal pairs), nodding head, swishing tail,
+   turning spoked wheels and a swinging bell */
+.map-cart__leg,
+.map-cart__head,
+.map-cart__wheel,
+.map-cart__tail {
+  transform-box: view-box;
+}
+
+.map-cart__leg--front-near,
+.map-cart__leg--back-far {
+  animation: cart-trot 0.5s ease-in-out infinite alternate;
+}
+
+.map-cart__leg--front-far,
+.map-cart__leg--back-near {
+  animation: cart-trot 0.5s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes cart-trot {
+  from { transform: rotate(-22deg); }
+  to { transform: rotate(18deg); }
+}
+
+.map-cart__head {
+  animation: cart-nod 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes cart-nod {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+.map-cart__tail {
+  transform-origin: 45px 21px;
+  animation: cart-tail 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes cart-tail {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(14deg); }
+}
+
+.map-cart__wheel {
+  animation: cart-wheel 1.1s linear infinite;
+}
+
+@keyframes cart-wheel {
+  to { transform: rotate(360deg); }
+}
+
+.map-cart__bell {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: cart-bell 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes cart-bell {
+  from { transform: rotate(-20deg); }
+  to { transform: rotate(20deg); }
+}

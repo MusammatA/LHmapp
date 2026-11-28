@@ -18,12 +18,60 @@
   const RUSTLE_PANE = "rustlePane";
   const TOWN_PANE = "townPane";
   const SKY_PANE = "skyPane";
-  const CART_SVG = `<svg viewBox="0 0 46 30" aria-hidden="true"><g stroke="#2a1c12" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M2 14 h20 v8 h-20 Z" fill="#a8743f"/><path d="M4 14 l3 -5 h12 l3 5" fill="#d9b27a"/>
-    <circle class="map-cart__wheel" cx="7" cy="24" r="4.5" fill="#f2e2c0"/><circle class="map-cart__wheel" cx="18" cy="24" r="4.5" fill="#f2e2c0"/>
-    <path d="M22 18 L28 16" stroke-width="1.6"/>
-    <path d="M27 20 Q27 12 35 12 Q41 12 41 18 L43 14 L45 16 L42 21 L39 21 V27 M30 21 V27 M35 21 V27" fill="#8a5a32"/>
-    <path d="M27 20 h12" fill="none"/><circle cx="41.5" cy="15.5" r="0.6" fill="#2a1c12"/>
+  // A Russian telega: a trotting horse under a painted duga (the wooden arch
+  // over its collar) pulling a slatted wooden cart with spoked wheels and a
+  // peasant driver holding the reins. Legs, wheels, head and tail animate in
+  // CSS (.map-cart ...). Drawn facing right on a 72 x 44 grid.
+  const CART_WHEEL = (cx, cy, r) => `<g class="map-cart__wheel" style="transform-origin:${cx}px ${cy}px">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="#c99a62"/>
+      <circle cx="${cx}" cy="${cy}" r="${r - 1.8}" fill="none" stroke="#7a4f2a" stroke-width="0.9"/>
+      <path d="M${cx - r + 1.5} ${cy} H${cx + r - 1.5} M${cx} ${cy - r + 1.5} V${cy + r - 1.5} M${cx - (r - 1.5) * 0.7} ${cy - (r - 1.5) * 0.7} L${cx + (r - 1.5) * 0.7} ${cy + (r - 1.5) * 0.7} M${cx + (r - 1.5) * 0.7} ${cy - (r - 1.5) * 0.7} L${cx - (r - 1.5) * 0.7} ${cy + (r - 1.5) * 0.7}" stroke="#7a4f2a" stroke-width="1"/>
+      <circle cx="${cx}" cy="${cy}" r="1.8" fill="#5a3a20"/>
+    </g>`;
+  const CART_SVG = `<svg viewBox="0 0 72 44" aria-hidden="true"><g stroke="#2a1c12" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path class="map-cart__tail" d="M45 21 C41 22 40 27 41 32 C42 29 43 26 45 24" fill="#5a3a22"/>
+    <!-- far-side legs (darker) -->
+    <g class="map-cart__leg map-cart__leg--back-far" style="transform-origin:48px 26px"><path d="M47 25 L46.5 37 L48.5 37 L49.5 26 Z" fill="#6b4428"/><rect x="45.8" y="36.5" width="3.4" height="2" rx="0.6" fill="#2a1c12"/></g>
+    <g class="map-cart__leg map-cart__leg--front-far" style="transform-origin:61px 26px"><path d="M60 25 L59.5 37 L61.5 37 L62.5 26 Z" fill="#6b4428"/><rect x="58.8" y="36.5" width="3.4" height="2" rx="0.6" fill="#2a1c12"/></g>
+    <!-- shafts from cart to collar -->
+    <path d="M33 24 L58 22" stroke="#7a4f2a" stroke-width="1.6"/>
+    <!-- cart bed with planks and slatted rails -->
+    <path d="M3 20 H34 L32 28 H5 Z" fill="#a8743f"/>
+    <path d="M4 23 H33 M4.6 25.5 H32.4" stroke="#7a4f2a" stroke-width="0.8"/>
+    <path d="M4 20 V14 M10 20 V14 M16 20 V14 M22 20 V14 M28 20 V15 M3 14 H29" stroke="#8a5a32" stroke-width="1.2"/>
+    <!-- a sack of goods in the back -->
+    <path d="M6 20 C5 15 8 12 11 13 C14 12 16 15 15 20 Z" fill="#d9c48e"/>
+    <path d="M9 13 l2 -2 l2 2" fill="none" stroke-width="1"/>
+    <!-- driver: cap, coat, reins -->
+    <path d="M22 20 C21 14 23 10 27 10 C30 10 31 14 30 20 Z" fill="#5c6f8a"/>
+    <circle cx="26.5" cy="7.5" r="2.8" fill="#e6c9a6"/>
+    <path d="M23.4 6.8 C23.6 3.8 29.4 3.8 29.6 6.8 Z" fill="#3a3a44"/>
+    <path d="M23 6.8 H30.6" stroke-width="1.4"/>
+    <path d="M28 13 L32 15.5" stroke="#5c6f8a" stroke-width="2.4"/>
+    <path class="map-cart__reins" d="M32 15.5 Q48 13 64 14" fill="none" stroke="#5a3a22" stroke-width="0.8"/>
+    <!-- wheels -->
+    ${CART_WHEEL(10, 33, 8)}
+    ${CART_WHEEL(28, 34, 6.5)}
+    <!-- horse body and neck -->
+    <path d="M45 20 C45 16 50 15 56 15.5 C60 15.5 62 17 62 21 C62 25 59 27 54 27 C49 27 45 25 45 20 Z" fill="#8a5a32"/>
+    <!-- near-side legs -->
+    <g class="map-cart__leg map-cart__leg--back-near" style="transform-origin:49px 25px"><path d="M48 24 L47.5 37 L49.8 37 L51 25 Z" fill="#8a5a32"/><rect x="46.8" y="36.5" width="3.6" height="2.2" rx="0.6" fill="#2a1c12"/></g>
+    <g class="map-cart__leg map-cart__leg--front-near" style="transform-origin:59px 25px"><path d="M58 24 L57.5 37 L59.8 37 L61 25 Z" fill="#8a5a32"/><rect x="56.8" y="36.5" width="3.6" height="2.2" rx="0.6" fill="#2a1c12"/></g>
+    <!-- head, mane, ears, collar -->
+    <g class="map-cart__head" style="transform-origin:60px 18px">
+      <path d="M58 19 C59 14 61 10 64 8 C67 7 70 9 70.5 12 C71 14 70 15.5 68 15.5 L66 15 C64 17 62 20 60 21 Z" fill="#8a5a32"/>
+      <path d="M63 8.5 L63.5 5.5 L65.5 8" fill="#8a5a32"/>
+      <path d="M58.5 18 C59 14 60.5 11 63 9 C61.5 12 61 15 61.5 18" fill="#3e2716"/>
+      <circle cx="66.6" cy="10.8" r="0.8" fill="#2a1c12"/>
+      <circle cx="69.6" cy="13.6" r="0.5" fill="#2a1c12"/>
+    </g>
+    <path d="M57 16 C56 19 57 22 59 23" fill="none" stroke="#c43a2c" stroke-width="2.6"/>
+    <!-- painted duga arch over the collar, with a bell -->
+    <path d="M55 22 C54 12 61 8 63 10 C61 10 58 13 58 22" fill="#c43a2c"/>
+    <path d="M56 18 C56.5 14 59 11 61.5 10.4" fill="none" stroke="#f2cf5a" stroke-width="0.9" stroke-dasharray="1.5 1.5"/>
+    <path d="M59.4 10.6 v2" stroke-width="0.9"/>
+    <circle class="map-cart__bell" cx="59.4" cy="13.6" r="1.3" fill="#f2cf5a"/>
   </g></svg>`;
   const GULL_SVG = `<svg viewBox="0 0 34 20" aria-hidden="true"><g class="map-gull__wings" fill="none" stroke="#2a1c12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8 Q9 1 17 10 Q25 1 32 8"/></g><ellipse cx="17" cy="11" rx="3" ry="2" fill="#ffffff" stroke="#2a1c12" stroke-width="1.2"/></svg>`;
   const BUILDING_ICON_SIZE = Object.freeze([44, 44]);
@@ -1075,7 +1123,7 @@
         const start = Math.floor(Math.random() * (this.storyEvents.length - 1));
         const from = toLatLng(this.storyEvents[start]);
         const to = toLatLng(this.storyEvents[start + 1]);
-        this.animateTraveller(from, to, "map-cart", CART_SVG, [46, 30], [23, 26], TOWN_PANE, 34);
+        this.animateTraveller(from, to, "map-cart", CART_SVG, [72, 44], [36, 40], TOWN_PANE, 30);
         scheduleCart(30000 + Math.random() * 25000);
       }, delay);
 

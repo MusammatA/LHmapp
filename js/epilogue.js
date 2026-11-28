@@ -108,6 +108,232 @@
     return `<g stroke="${color}" stroke-width="1.3" fill="none" stroke-linecap="round">${marks.join("")}</g>`;
   }
 
+  // ---------- Landscape details ----------
+  function orthodoxCross(x, topY, size, color = "#d9a63a") {
+    const h = size;
+    return `<g stroke="${color}" stroke-width="${(size / 8).toFixed(1)}" stroke-linecap="round">
+      <path d="M${x} ${topY} V${topY + h}"/>
+      <path d="M${x - h * 0.18} ${topY + h * 0.16} H${x + h * 0.18}"/>
+      <path d="M${x - h * 0.3} ${topY + h * 0.38} H${x + h * 0.3}"/>
+      <path d="M${x - h * 0.2} ${topY + h * 0.72} L${x + h * 0.2} ${topY + h * 0.6}"/>
+    </g>`;
+  }
+
+  function onionDome(cx, baseY, width, height, fill, highlight, stars = false) {
+    const w = width / 2;
+    const tipY = baseY - height;
+    let starMarks = "";
+    if (stars) {
+      starMarks = [[-0.35, 0.45], [0.25, 0.35], [-0.05, 0.62], [0.4, 0.68], [-0.45, 0.75]]
+        .map(([dx, dy]) => `<circle cx="${(cx + dx * w).toFixed(1)}" cy="${(tipY + dy * height).toFixed(1)}" r="${(width / 22).toFixed(1)}" fill="#f2cf5a" stroke="none"/>`).join("");
+    }
+    return `<g>
+      <path d="M${cx - w * 0.82} ${baseY} C${cx - w * 1.15} ${baseY - height * 0.45} ${cx - w * 0.55} ${baseY - height * 0.62} ${cx} ${tipY}
+               C${cx + w * 0.55} ${baseY - height * 0.62} ${cx + w * 1.15} ${baseY - height * 0.45} ${cx + w * 0.82} ${baseY} Z" fill="${fill}"/>
+      <path d="M${cx - w * 0.5} ${baseY - height * 0.3} C${cx - w * 0.55} ${baseY - height * 0.5} ${cx - w * 0.25} ${baseY - height * 0.66} ${cx - w * 0.05} ${tipY + height * 0.12}" fill="none" stroke="${highlight}" stroke-width="${(width / 9).toFixed(1)}" stroke-linecap="round"/>
+      ${starMarks}
+    </g>`;
+  }
+
+  // A whitewashed Russian Orthodox church: tented bell tower, a main block
+  // with kokoshnik gables and arched windows, a large gold central onion dome
+  // and four smaller blue star-spangled domes, all with Orthodox crosses.
+  function russianChurch(x, groundY) {
+    const wall = "#f3ead8";
+    const shade = "#d8ccb4";
+    return `<g class="epilogue-church" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round">
+      <!-- bell tower with tented (shatyor) roof -->
+      <rect x="${x}" y="${groundY - 50}" width="14" height="50" fill="${wall}"/>
+      <rect x="${x + 2}" y="${groundY - 62}" width="10" height="12" fill="${wall}"/>
+      <path d="M${x + 4} ${groundY - 59} v6 M${x + 10} ${groundY - 59} v6" stroke-width="1"/>
+      <path d="M${x - 1} ${groundY - 62} L${x + 7} ${groundY - 86} L${x + 15} ${groundY - 62} Z" fill="#4f7d5c"/>
+      <path d="M${x + 3} ${groundY - 66} L${x + 7} ${groundY - 80} M${x + 11} ${groundY - 66} L${x + 8} ${groundY - 78}" stroke="#7aa684" stroke-width="1"/>
+      ${onionDome(x + 7, groundY - 85, 7, 9, "#d9a63a", "#ffe9a0")}
+      ${orthodoxCross(x + 7, groundY - 104, 10)}
+      <path d="M${x + 4} ${groundY - 40} q3 -5 6 0 v8 h-6 Z M${x + 4} ${groundY - 22} q3 -5 6 0 v8 h-6 Z" fill="#5a4a5a" stroke-width="0.9"/>
+      <!-- refectory joining tower and church -->
+      <rect x="${x + 14}" y="${groundY - 26}" width="16" height="26" fill="${shade}"/>
+      <path d="M${x + 13} ${groundY - 26} L${x + 22} ${groundY - 33} L${x + 31} ${groundY - 26} Z" fill="#4f7d5c"/>
+      <!-- main church block -->
+      <rect x="${x + 30}" y="${groundY - 44}" width="42" height="44" fill="${wall}"/>
+      <path d="M${x + 30} ${groundY - 44} q5.25 -9 10.5 0 q5.25 -9 10.5 0 q5.25 -9 10.5 0 q5.25 -9 10.5 0" fill="${wall}"/>
+      <path d="M${x + 33} ${groundY - 44} q2.25 -4 4.5 0 M${x + 43.5} ${groundY - 44} q2.25 -4 4.5 0 M${x + 54} ${groundY - 44} q2.25 -4 4.5 0 M${x + 64.5} ${groundY - 44} q2.25 -4 4.5 0" fill="none" stroke-width="0.9"/>
+      <g fill="#5a4a5a" stroke-width="0.9">
+        <path d="M${x + 36} ${groundY - 26} q3 -6 6 0 v10 h-6 Z"/>
+        <path d="M${x + 48} ${groundY - 28} q3 -6 6 0 v12 h-6 Z"/>
+        <path d="M${x + 60} ${groundY - 26} q3 -6 6 0 v10 h-6 Z"/>
+      </g>
+      <path d="M${x + 47} ${groundY} v-9 q4 -6 8 0 v9 Z" fill="#6b4a32" stroke-width="1"/>
+      <!-- drums and domes -->
+      <rect x="${x + 33}" y="${groundY - 60}" width="8" height="10" fill="${wall}"/>
+      <rect x="${x + 61}" y="${groundY - 60}" width="8" height="10" fill="${wall}"/>
+      ${onionDome(x + 37, groundY - 60, 11, 13, "#3d64a8", "#8fb0e6", true)}
+      ${onionDome(x + 65, groundY - 60, 11, 13, "#3d64a8", "#8fb0e6", true)}
+      ${orthodoxCross(x + 37, groundY - 82, 9)}
+      ${orthodoxCross(x + 65, groundY - 82, 9)}
+      <rect x="${x + 44}" y="${groundY - 70}" width="14" height="18" fill="${wall}"/>
+      <path d="M${x + 47} ${groundY - 66} v8 M${x + 51} ${groundY - 66} v8 M${x + 55} ${groundY - 66} v8" stroke-width="0.9"/>
+      ${onionDome(x + 51, groundY - 70, 20, 22, "#d9a63a", "#fff0b0")}
+      ${orthodoxCross(x + 51, groundY - 106, 15)}
+      <!-- fence -->
+      <path d="M${x - 14} ${groundY + 2} H${x + 90}" stroke-width="1"/>
+      <path d="M${x - 12} ${groundY + 2} v-6 M${x - 4} ${groundY + 2} v-6 M${x + 80} ${groundY + 2} v-6 M${x + 88} ${groundY + 2} v-6" stroke-width="1"/>
+    </g>`;
+  }
+
+  // A log izba with gabled roof, carved white window frames and chimney smoke.
+  function izba(x, groundY, scale = 1, smokeDelay = 0) {
+    const w = 26 * scale;
+    const h = 15 * scale;
+    const logs = [];
+    for (let i = 1; i < 4; i += 1) {
+      logs.push(`M${x} ${(groundY - (h * i) / 4).toFixed(1)} H${(x + w).toFixed(1)}`);
+    }
+    return `<g stroke="${INK}" stroke-width="1.1" stroke-linejoin="round">
+      <rect x="${x}" y="${groundY - h}" width="${w}" height="${h}" fill="#8a5a36"/>
+      <path d="${logs.join(" ")}" stroke="#5e3b22" stroke-width="0.8"/>
+      <path d="M${x - 3 * scale} ${groundY - h} L${x + w / 2} ${groundY - h - 12 * scale} L${x + w + 3 * scale} ${groundY - h} Z" fill="#6d4a32"/>
+      <path d="M${x + w / 2} ${groundY - h - 12 * scale} v-3" stroke-width="1"/>
+      <rect x="${x + w * 0.2}" y="${groundY - h * 0.75}" width="${6 * scale}" height="${6 * scale}" fill="#ffd77a" stroke="#f7f1e2" stroke-width="${1.6 * scale}"/>
+      <rect x="${x + w * 0.62}" y="${groundY - h * 0.75}" width="${6 * scale}" height="${6 * scale}" fill="#ffd77a" stroke="#f7f1e2" stroke-width="${1.6 * scale}"/>
+      <path d="M${x + w * 0.16} ${groundY - h * 0.8} l${4 * scale} ${-3 * scale} l${4 * scale} ${3 * scale}" fill="none" stroke="#f7f1e2" stroke-width="1"/>
+      <rect x="${x + w * 0.74}" y="${groundY - h - 10 * scale}" width="${3.4 * scale}" height="${6 * scale}" fill="#7a5a44"/>
+      <g class="epilogue-smoke" style="animation-delay:${smokeDelay}s" fill="#e9e1ec" stroke="none" opacity="0.8">
+        <circle cx="${x + w * 0.78}" cy="${groundY - h - 14 * scale}" r="${2.2 * scale}"/>
+        <circle cx="${x + w * 0.82}" cy="${groundY - h - 19 * scale}" r="${2.8 * scale}"/>
+        <circle cx="${x + w * 0.9}" cy="${groundY - h - 25 * scale}" r="${3.2 * scale}"/>
+      </g>
+    </g>`;
+  }
+
+  function spruce(x, groundY, height) {
+    const w = height * 0.42;
+    return `<path d="M${x} ${groundY - height}
+      L${x + w * 0.35} ${groundY - height * 0.62} L${x + w * 0.18} ${groundY - height * 0.62}
+      L${x + w * 0.5} ${groundY - height * 0.3} L${x + w * 0.25} ${groundY - height * 0.3}
+      L${x + w * 0.6} ${groundY} L${x - w * 0.6} ${groundY}
+      L${x - w * 0.25} ${groundY - height * 0.3} L${x - w * 0.5} ${groundY - height * 0.3}
+      L${x - w * 0.18} ${groundY - height * 0.62} L${x - w * 0.35} ${groundY - height * 0.62} Z"/>`;
+  }
+
+  function spruceForest(random, x1, x2, groundY, minH, maxH, fill) {
+    const trees = [];
+    for (let x = x1; x < x2; x += 7 + random() * 6) {
+      trees.push(spruce(x, groundY + random() * 4, minH + random() * (maxH - minH)));
+    }
+    return `<g fill="${fill}" stroke="${INK}" stroke-width="0.8" stroke-linejoin="round">${trees.join("")}</g>`;
+  }
+
+  // A birch: white trunk with black markings, drooping branches and layered
+  // leaf clusters with highlights.
+  function birch(x, groundY, height, lean, random) {
+    const topX = x + lean;
+    const topY = groundY - height;
+    const marks = [];
+    for (let i = 0; i < 6; i += 1) {
+      const t = 0.15 + random() * 0.75;
+      const mx = x + lean * t;
+      const my = groundY - height * t;
+      marks.push(`<path d="M${(mx - 2).toFixed(1)} ${my.toFixed(1)} h${(2 + random() * 2.5).toFixed(1)}" stroke="#2a2420" stroke-width="1.4"/>`);
+    }
+    const clusters = [];
+    const leafColors = ["#5f9f45", "#78b456", "#8fc464", "#a9d27a"];
+    for (let i = 0; i < 9; i += 1) {
+      const cx = topX + (random() - 0.5) * height * 0.55;
+      const cy = topY + 8 + random() * height * 0.42;
+      clusters.push(`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(7 + random() * 9).toFixed(1)}" ry="${(9 + random() * 12).toFixed(1)}" fill="${leafColors[i % leafColors.length]}"/>`);
+    }
+    const droops = [];
+    for (let i = 0; i < 6; i += 1) {
+      const sx = topX + (random() - 0.5) * height * 0.4;
+      const sy = topY + 10 + random() * height * 0.3;
+      droops.push(`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} q${((random() - 0.5) * 8).toFixed(1)} 10 ${((random() - 0.5) * 6).toFixed(1)} ${(16 + random() * 12).toFixed(1)}" stroke="#4f8a3c" stroke-width="1.2" fill="none"/>`);
+    }
+    return `<g class="epilogue-tree" stroke="${INK}" stroke-width="1.1">
+      <path d="M${x - 2.5} ${groundY} Q${x + lean * 0.5 - 1.5} ${groundY - height * 0.5} ${topX - 1} ${topY + 12} L${topX + 1} ${topY + 12} Q${x + lean * 0.5 + 2} ${groundY - height * 0.5} ${x + 2.5} ${groundY} Z" fill="#f4f0e6"/>
+      ${marks.join("")}
+      ${clusters.join("")}
+      <g stroke="none">${clusters.slice(0, 4).map((c) => c.replace(/fill="[^"]+"/, 'fill="#c3e08c"').replace(/rx="([\d.]+)"/, (m, r) => `rx="${(r * 0.35).toFixed(1)}"`).replace(/ry="([\d.]+)"/, (m, r) => `ry="${(r * 0.3).toFixed(1)}"`)).join("")}</g>
+      ${droops.join("")}
+    </g>`;
+  }
+
+  // A weeping willow leaning over the river.
+  function willow(x, groundY, random) {
+    const strands = [];
+    for (let i = 0; i < 22; i += 1) {
+      const sx = x - 26 + random() * 52;
+      const sy = groundY - 62 + random() * 18;
+      const len = 30 + random() * 26;
+      strands.push(`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} q${((random() - 0.5) * 10).toFixed(1)} ${(len * 0.5).toFixed(1)} ${((random() - 0.5) * 6).toFixed(1)} ${len.toFixed(1)}" stroke="${["#6fa64e", "#88bb5e", "#5c9440"][i % 3]}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`);
+    }
+    return `<g class="epilogue-tree" stroke="${INK}" stroke-width="1.1">
+      <path d="M${x - 4} ${groundY} C${x - 2} ${groundY - 20} ${x - 8} ${groundY - 40} ${x - 2} ${groundY - 58} L${x + 3} ${groundY - 58} C${x} ${groundY - 40} ${x + 6} ${groundY - 20} ${x + 5} ${groundY} Z" fill="#6b4a32"/>
+      <ellipse cx="${x}" cy="${groundY - 62}" rx="32" ry="16" fill="#79ad56"/>
+      ${strands.join("")}
+    </g>`;
+  }
+
+  function haystack(x, groundY, scale) {
+    return `<g stroke="${INK}" stroke-width="1" stroke-linejoin="round">
+      <path d="M${x - 10 * scale} ${groundY} C${x - 10 * scale} ${groundY - 14 * scale} ${x - 4 * scale} ${groundY - 20 * scale} ${x} ${groundY - 21 * scale} C${x + 4 * scale} ${groundY - 20 * scale} ${x + 10 * scale} ${groundY - 14 * scale} ${x + 10 * scale} ${groundY} Z" fill="#d9b25a"/>
+      <path d="M${x - 6 * scale} ${groundY - 4 * scale} q6 -3 12 0 M${x - 7 * scale} ${groundY - 10 * scale} q7 -3 14 0" fill="none" stroke="#a8823a" stroke-width="0.9"/>
+      <path d="M${x} ${groundY - 21 * scale} v-5" stroke="#6b4a32" stroke-width="1.2"/>
+    </g>`;
+  }
+
+  function reeds(random, x1, x2, y) {
+    const blades = [];
+    for (let x = x1; x < x2; x += 3 + random() * 4) {
+      const h = 8 + random() * 10;
+      blades.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(random() * 3).toFixed(1)} ${(-h / 2).toFixed(1)} ${(random() * 4 - 1).toFixed(1)} ${(-h).toFixed(1)}" />`);
+      if (random() < 0.25) {
+        blades.push(`<ellipse cx="${(x + 2).toFixed(1)}" cy="${(y - h).toFixed(1)}" rx="1.3" ry="3" fill="#7a5530" stroke="none"/>`);
+      }
+    }
+    return `<g stroke="#4f7d3c" stroke-width="1.3" fill="none" stroke-linecap="round">${blades.join("")}</g>`;
+  }
+
+  // Sonya's hair: seven locks, each a bundle of fine strands that share the
+  // same S-shaped wave, so the hair flows together in the wind instead of
+  // looking like loose straw. Each lock has a darker body and lighter
+  // strands on top that fan out slightly toward the tips.
+  function hairStrands(random) {
+    const bodyColors = ["#c8902e", "#d19a36", "#bf8a2c", "#cf9a3a", "#c48e30", "#d6a240", "#ba8428"];
+    const strandColors = ["#e4b448", "#eec65e", "#f6dc8a", "#dcaa42", "#fbe7a6"];
+    const groups = [[], [], []];
+
+    for (let lock = 0; lock < 7; lock += 1) {
+      const sx = 500 + lock * 1.6;
+      const sy = 292 + lock * 3.4;
+      const reach = 128 - lock * 9 + random() * 10;
+      const sag = 10 + lock * 5;
+      const lift = 8 - lock * 1.5;
+      const wave = (lock % 2 ? 1 : -1) * (10 + random() * 4);
+      const ex = sx + reach;
+      const ey = sy + sag * 0.45 - lift;
+      const lockPath = (o, spreadEnd) => `M${(sx + o * 0.3).toFixed(1)} ${(sy + o * 0.4).toFixed(1)} C${(sx + 26).toFixed(1)} ${(sy + sag + o).toFixed(1)} ${(sx + reach * 0.55).toFixed(1)} ${(sy + sag * 0.35 + wave + o * 1.4).toFixed(1)} ${(ex + spreadEnd * 0.4).toFixed(1)} ${(ey + spreadEnd).toFixed(1)}`;
+
+      const group = groups[lock % 3];
+      group.push(`<path d="${lockPath(0, 0)}" stroke="${bodyColors[lock]}" stroke-width="6.5"/>`);
+
+      for (let strand = 0; strand < 7; strand += 1) {
+        const offset = (strand - 3) * 1.1;
+        const spreadEnd = (strand - 3) * (1.6 + random() * 1.2);
+        group.push(`<path d="${lockPath(offset, spreadEnd)}" stroke="${strandColors[Math.floor(random() * strandColors.length)]}" stroke-width="${(0.7 + random() * 0.9).toFixed(1)}"/>`);
+      }
+    }
+
+    // a few loose flyaway wisps beyond the locks
+    for (let i = 0; i < 6; i += 1) {
+      const sx = 590 + random() * 30;
+      const sy = 296 + random() * 26;
+      groups[i % 3].push(`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} q${(14 + random() * 10).toFixed(1)} ${(-4 + random() * 6).toFixed(1)} ${(28 + random() * 14).toFixed(1)} ${(-6 + random() * 8).toFixed(1)}" stroke="#eec65e" stroke-width="0.9"/>`);
+    }
+
+    return groups.map((strands, index) => `<g class="epilogue-hair epilogue-hair--strands-${index}" fill="none" stroke-linecap="round">${strands.join("")}</g>`).join("");
+  }
+
   // Both figures are drawn as single continuous silhouettes (so shoulders,
   // arms and bodies read as one connected shape), with folds, lacing and
   // embroidery added inside as fine lines. Drawing order matters: her body,
@@ -211,17 +437,15 @@
         <path d="M486 306 l-8 6 l3 -9 Z M490 306 l8 6 l-3 -9 Z" fill="#fbf2dc" stroke-width="1.1"/>
         <circle cx="488" cy="306" r="2.4" fill="#fbf2dc" stroke-width="1.1"/>
       </g>
-      <!-- long hair falling down her back, then lifting in the wind -->
+      <!-- hair: a soft under-layer falling down her back, then many strands
+           lifting in the wind (built in hairStrands) -->
       <g class="epilogue-hair">
-        <path d="M496 300 C506 296 518 298 528 304 C542 310 556 308 572 300 C586 294 600 294 612 300 C602 302 596 308 600 314 C612 312 624 316 632 324 C618 324 606 330 594 332 C582 334 572 342 560 348 C548 354 534 360 522 362 C512 362 506 354 504 342 C502 328 498 314 496 300 Z" fill="url(#ep-hair)"/>
-        <path d="M504 308 C516 306 530 310 544 316 C558 320 574 316 590 308" fill="none" stroke="#fbe7a6" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M508 324 C522 328 538 330 554 326 C570 322 586 322 602 326" fill="none" stroke="#b07c26" stroke-width="1.3" stroke-linecap="round"/>
-        <path d="M512 342 C524 346 538 344 552 338" fill="none" stroke="#fbe7a6" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M496 300 C506 296 518 298 528 304 C540 310 552 310 566 306 C556 314 548 322 548 332 C542 344 532 354 522 358 C512 360 506 352 504 342 C502 328 498 314 496 300 Z" fill="url(#ep-hair)"/>
+        <path d="M502 308 C510 318 514 332 516 350 M508 304 C518 314 526 326 530 344" fill="none" stroke="#b07c26" stroke-width="1.2"/>
+        <path d="M500 304 C508 314 510 326 510 340" fill="none" stroke="#fbe7a6" stroke-width="1.4"/>
       </g>
-      <g class="epilogue-hair epilogue-hair--wisp">
-        <path d="M594 304 C606 298 618 298 630 290" fill="none" stroke="#e4b448" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M600 330 C614 332 626 330 640 322" fill="none" stroke="#d6a43c" stroke-width="1.6" stroke-linecap="round"/>
-      </g>`;
+      ${hairStrands(createRandom(29))}
+    `;
   }
 
   function raskolnikovHead() {
@@ -365,16 +589,14 @@
 
   <!-- far hills fading into haze -->
   <path d="M0 336 C80 318 150 322 220 332 C300 316 380 320 450 334 C540 318 640 316 720 330 C790 320 850 322 900 330 L900 372 L0 372 Z" fill="url(#ep-far-hill)" stroke="${INK}" stroke-width="1.4" opacity="0.95"/>
-  <!-- little church and log huts on the far bank -->
-  <g stroke="${INK}" stroke-width="1.4" stroke-linejoin="round">
-    <rect x="150" y="320" width="16" height="16" fill="#8d7a92"/>
-    <rect x="154" y="306" width="8" height="14" fill="#8d7a92"/>
-    <path d="M152 307 Q158 292 164 307 Z" fill="#5f8a74"/>
-    <path d="M158 293 v-6 M156 290 h4" stroke-width="1.2"/>
-    <path d="M110 338 h20 v-10 l-10 -8 l-10 8 Z" fill="#7d6a7a"/>
-    <path d="M178 338 h16 v-8 l-8 -7 l-8 7 Z" fill="#7d6a7a"/>
-    <path d="M760 336 h18 v-9 l-9 -7 l-9 7 Z" fill="#7d6a7a"/>
-  </g>
+  <!-- spruce taiga along the far hills -->
+  ${spruceForest(createRandom(7), 560, 900, 334, 12, 22, "#5d7a6a")}
+  ${spruceForest(createRandom(8), 0, 90, 336, 10, 20, "#5d7a6a")}
+  <!-- the village on the far bank: church and log izbas -->
+  ${russianChurch(118, 352)}
+  ${izba(72, 354, 1, 0)}
+  ${izba(212, 354, 0.9, -2)}
+  ${izba(246, 356, 0.8, -4)}
   <!-- nearer fields -->
   <path d="M0 360 C140 350 300 356 450 360 C600 352 760 352 900 362 L900 400 L0 400 Z" fill="url(#ep-mid-hill)" stroke="${INK}" stroke-width="1.4"/>
   <!-- the river winding toward us, catching the sun -->
@@ -385,15 +607,26 @@
     <path d="M300 372 h28" stroke-width="2"/>
     <path d="M210 386 h22" stroke-width="1.8"/>
   </g>
-  <!-- a lone birch on the right -->
-  <g stroke="${INK}" stroke-width="1.6">
-    <path d="M800 378 C798 350 802 330 806 312" fill="none" stroke="#f3eee4" stroke-width="5"/>
-    <path d="M800 378 C798 350 802 330 806 312" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="3 9"/>
-    <ellipse cx="808" cy="300" rx="26" ry="22" fill="#7fae5c"/>
-    <ellipse cx="792" cy="312" rx="16" ry="13" fill="#6c9c4c"/>
-    <ellipse cx="824" cy="312" rx="14" ry="12" fill="#8cbc64"/>
+  <!-- haystacks, furrows, an izba and the birch grove on the right bank -->
+  <g fill="none" stroke="#6f8a5a" stroke-width="1" opacity="0.7">
+    <path d="M560 372 C640 368 720 368 800 374 M580 382 C660 378 740 378 840 384 M600 392 C680 388 760 388 880 394"/>
   </g>
-
+  ${haystack(640, 386, 1)}
+  ${haystack(668, 390, 0.8)}
+  ${haystack(712, 384, 0.9)}
+  ${izba(744, 380, 0.9, -1)}
+  ${birch(808, 410, 96, 6, createRandom(11))}
+  ${birch(840, 414, 112, -4, createRandom(12))}
+  ${birch(866, 408, 84, 8, createRandom(13))}
+  ${birch(786, 404, 70, -6, createRandom(14))}
+  <!-- willow and reeds on the river bank, and a small rowing boat -->
+  ${willow(60, 412, createRandom(21))}
+  ${reeds(createRandom(22), 100, 220, 396)}
+  ${reeds(createRandom(23), 300, 380, 372)}
+  <g stroke="${INK}" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M250 380 L282 380 L276 386 L256 386 Z" fill="#7a4a2a"/>
+    <path d="M262 380 L270 370" stroke-width="1.4"/>
+  </g>
   <!-- the hill they sit on, with a warm lit crest -->
   <path d="M0 560 L0 464 C140 432 300 418 450 418 C600 418 740 428 900 462 L900 560 Z" fill="url(#ep-hill)" stroke="${INK}" stroke-width="2.6"/>
   <path d="M60 456 C200 428 330 420 450 420 C580 420 700 428 840 452" fill="none" stroke="#ffe7a3" stroke-width="5" opacity="0.65"/>
