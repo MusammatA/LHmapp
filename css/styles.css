@@ -5694,3 +5694,565 @@ body {
   visibility: hidden;
   pointer-events: none;
 }
+
+/* ================================================================== */
+/* CARTOON GAME MAP — old Russian novel storybook                      */
+/* ================================================================== */
+:root {
+  --font-display: "IM Fell English SC", "IM Fell English", "Plantin MT Pro", Garamond, Georgia, serif;
+  --font-storybook: "IM Fell English", "Plantin MT Pro", Garamond, Georgia, serif;
+  --cartoon-ink: #2a1c12;
+  --cartoon-shadow: 0 4px 0 #2a1c12;
+  --cartoon-shadow-soft: 0 3px 0 rgba(42, 28, 18, 0.85);
+}
+
+/* Repaint the OpenStreetMap tiles: water, grass, dirt roads, buildings */
+.leaflet-tile-pane {
+  filter: url(#cartoon-map);
+}
+
+.leaflet-container,
+.map-canvas {
+  background: #7cc46a;
+}
+
+/* ---------- Buildings at each story point ---------- */
+.map-building {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.story-building {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 0 rgba(42, 28, 18, 0.35));
+  transition: transform 160ms ease;
+  transform-origin: 50% 100%;
+}
+
+.map-building:hover .story-building {
+  transform: translateY(-3px) scale(1.08);
+}
+
+.story-building__smoke {
+  animation: building-smoke 3s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes building-smoke {
+  0% { opacity: 0.9; transform: translate(0, 0) scale(0.7); }
+  100% { opacity: 0; transform: translate(3px, -9px) scale(1.8); }
+}
+
+.story-building__glow {
+  animation: building-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes building-glow {
+  0%, 100% { fill: #d8322b; }
+  50% { fill: #ff6a4a; }
+}
+
+.story-building__candle {
+  animation: building-candle 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes building-candle {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+.story-building__ripple {
+  animation: building-ripple 2.8s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes building-ripple {
+  0% { opacity: 1; transform: scale(0.5); }
+  100% { opacity: 0; transform: scale(3); }
+}
+
+/* Labels: cartoon ink outline, storybook lettering */
+.map-page .leaflet-tooltip.location-label,
+.map-page .leaflet-tooltip.location-label--story[class*="phase-"] {
+  border: 2px solid var(--cartoon-ink);
+  box-shadow: var(--cartoon-shadow-soft);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+
+.map-page .leaflet-tooltip.location-label .location-label__index {
+  border-width: 2px;
+  font-family: var(--font-display);
+}
+
+/* ---------- Water life: waves and the whale ---------- */
+.map-wave,
+.map-whale {
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+}
+
+.map-wave svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: wave-bob 2.8s ease-in-out infinite;
+}
+
+@keyframes wave-bob {
+  0%, 100% { transform: translate(-3px, 0); opacity: 0.55; }
+  50% { transform: translate(3px, -2px); opacity: 1; }
+}
+
+.whale {
+  position: relative;
+  width: 80px;
+  height: 60px;
+  overflow: hidden;
+}
+
+.whale::after {
+  /* the water line the whale rises out of */
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 6px;
+  left: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #e8f6ff;
+  opacity: 0;
+}
+
+.whale__body,
+.whale__tail {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 110%);
+}
+
+.whale__body {
+  width: 80px;
+  height: 50px;
+}
+
+.whale__tail {
+  width: 46px;
+  height: 40px;
+}
+
+.whale__body svg,
+.whale__tail svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.whale__spout,
+.whale__drop {
+  opacity: 0;
+}
+
+.whale.is-spouting::after,
+.whale.is-splashing::after {
+  animation: whale-waterline 5s ease-in-out both;
+}
+
+.whale.is-spouting .whale__body {
+  animation: whale-surface 5s ease-in-out both;
+}
+
+.whale.is-spouting .whale__spout {
+  animation: whale-spout 5s ease-out both;
+  transform-box: view-box;
+  transform-origin: 40px 20px;
+}
+
+.whale.is-splashing .whale__tail {
+  animation: whale-tail 5s ease-in-out both;
+}
+
+.whale.is-splashing .whale__drop {
+  animation: whale-drops 5s ease-out both;
+}
+
+@keyframes whale-surface {
+  0% { transform: translate(-50%, 110%); }
+  20%, 75% { transform: translate(-50%, 14%); }
+  100% { transform: translate(-50%, 110%); }
+}
+
+@keyframes whale-spout {
+  0%, 30% { opacity: 0; transform: scaleY(0.2); }
+  40% { opacity: 1; transform: scaleY(1.1); }
+  60% { opacity: 1; transform: scaleY(1); }
+  72%, 100% { opacity: 0; transform: scaleY(0.6); }
+}
+
+@keyframes whale-tail {
+  0% { transform: translate(-50%, 110%) rotate(0deg); }
+  25% { transform: translate(-50%, 8%) rotate(-8deg); }
+  45% { transform: translate(-50%, 4%) rotate(8deg); }
+  60% { transform: translate(-50%, 10%) rotate(-4deg); }
+  100% { transform: translate(-50%, 110%) rotate(0deg); }
+}
+
+@keyframes whale-drops {
+  0%, 35% { opacity: 0; transform: translateY(6px); }
+  50% { opacity: 1; transform: translateY(-4px); }
+  80%, 100% { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes whale-waterline {
+  0%, 10% { opacity: 0; }
+  20%, 80% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* ---------- Wind swirls drifting across the screen ---------- */
+.wind-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1230;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wind-swirl {
+  position: absolute;
+  left: -160px;
+  width: 140px;
+  height: 46px;
+  color: rgba(255, 255, 255, 0.85);
+  filter: drop-shadow(0 1px 0 rgba(42, 28, 18, 0.25));
+  animation: wind-drift 9s linear both;
+}
+
+.wind-swirl svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes wind-drift {
+  0% { opacity: 0; transform: translate(0, 0) scale(var(--swirl-scale, 1)); }
+  10% { opacity: 1; }
+  50% { transform: translate(55vw, -18px) scale(var(--swirl-scale, 1)); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translate(115vw, 6px) scale(var(--swirl-scale, 1)); }
+}
+
+.map-page.is-intro-active .wind-layer {
+  display: none;
+}
+
+/* ---------- Cartoon UI: tabs, buttons, key, quest log ---------- */
+.map-page .top-tabs {
+  border: 3px solid var(--cartoon-ink);
+  box-shadow: var(--cartoon-shadow), 0 12px 24px rgba(20, 40, 60, 0.18);
+  backdrop-filter: none;
+}
+
+.map-page .top-tabs__button {
+  border: 2px solid transparent;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  font-variant-caps: normal;
+  color: var(--cartoon-ink);
+}
+
+.map-page .top-tabs__button:hover {
+  border-color: var(--cartoon-ink);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.map-page .top-tabs__button.is-active {
+  border-color: var(--cartoon-ink);
+  background: #fbf6e8;
+  box-shadow: 0 3px 0 var(--cartoon-ink);
+  transform: translateY(-1px);
+}
+
+.map-page .map-action,
+.map-page .story-launch,
+.map-page .map-action--secondary {
+  border: 3px solid var(--cartoon-ink);
+  border-radius: 12px;
+  box-shadow: var(--cartoon-shadow);
+}
+
+.map-page .map-action:hover,
+.map-page .story-launch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--cartoon-ink);
+}
+
+.map-page .map-action:active,
+.map-page .story-launch:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--cartoon-ink);
+}
+
+.map-page .map-action__label,
+.map-page .story-launch__label {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  text-transform: none;
+  font-variant-caps: normal;
+}
+
+.map-page .psych-map-legend,
+.map-page .quest-log {
+  border: 3px solid var(--cartoon-ink);
+  border-radius: 14px;
+  box-shadow: var(--cartoon-shadow), 0 14px 26px rgba(20, 40, 60, 0.18);
+}
+
+.map-page .psych-map-legend__toggle,
+.map-page .quest-log__title {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  font-variant-caps: normal;
+}
+
+.map-page .psych-map-legend__copy,
+.map-page .psych-map-legend__summary,
+.map-page .psych-map-legend__symbols p {
+  font-family: var(--font-storybook);
+  font-size: 0.86rem;
+}
+
+.map-page .quest-log__bar {
+  height: 12px;
+  border: 2px solid var(--cartoon-ink);
+}
+
+.map-page .achievement-toast,
+.map-page .welcome-tip {
+  border: 3px solid var(--cartoon-ink);
+  border-radius: 14px;
+  box-shadow: var(--cartoon-shadow), 0 18px 34px rgba(20, 40, 60, 0.22);
+}
+
+.map-page .welcome-tip__title,
+.map-page .achievement-toast__title {
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: none;
+  font-variant-caps: normal;
+}
+
+.map-page .welcome-tip__close {
+  border: 2px solid var(--cartoon-ink);
+  box-shadow: 0 3px 0 var(--cartoon-ink);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  text-transform: none;
+  font-variant-caps: normal;
+}
+
+/* Tab screens: storybook pages with an inked frame */
+.map-page[data-ui-theme="light"] .info-screen__card {
+  border: 3px solid var(--cartoon-ink);
+  border-radius: 16px;
+  box-shadow: 0 6px 0 var(--cartoon-ink), 0 24px 40px rgba(20, 40, 60, 0.2);
+  outline: 2px solid rgba(92, 64, 38, 0.45);
+  outline-offset: -10px;
+}
+
+.map-page .info-drawer__title {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 400;
+}
+
+.map-page .info-drawer__copy,
+.map-page .info-drawer__list,
+.map-page .info-drawer__citation {
+  font-family: var(--font-storybook);
+  font-size: 1.06rem;
+}
+
+.map-page .settings-screen__label {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  font-variant-caps: normal;
+}
+
+.map-page .settings-screen__theme-button,
+.map-page .developer-profile__link {
+  border: 2px solid var(--cartoon-ink);
+  box-shadow: 0 3px 0 var(--cartoon-ink);
+  font-family: var(--font-display);
+}
+
+.map-page .abstract-map__title,
+.map-page .abstract-node-card__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.map-page .abstract-map .abstract-node {
+  border: 3px solid var(--cartoon-ink);
+  box-shadow: 0 4px 0 var(--cartoon-ink), 0 0 0 10px color-mix(in srgb, var(--phase-tone) 35%, transparent);
+}
+
+.map-page .abstract-map .abstract-group__header {
+  border: 2px solid var(--cartoon-ink);
+  box-shadow: 0 3px 0 var(--cartoon-ink);
+  font-family: var(--font-display);
+  text-transform: none;
+  font-variant-caps: normal;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Story mode: storybook lettering and inked frames ---------- */
+.map-page .story-mode .story-panel__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.map-page .story-mode .story-panel__description,
+.map-page .story-mode .story-panel__quote {
+  font-family: var(--font-storybook);
+}
+
+.map-page .story-mode .story-panel__media,
+.map-page .story-mode .story-panel__body {
+  border: 3px solid var(--cartoon-ink);
+  border-radius: 14px;
+  box-shadow: 0 5px 0 var(--cartoon-ink), 0 18px 30px rgba(60, 40, 20, 0.16);
+  outline: 2px solid rgba(92, 64, 38, 0.4);
+  outline-offset: -9px;
+}
+
+.map-page .story-mode .story-panel__details {
+  border: 2px solid var(--cartoon-ink);
+  border-radius: 10px;
+}
+
+.map-page .story-mode .story-panel__details-summary {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  font-variant-caps: normal;
+}
+
+.map-page .story-mode .story-button,
+.map-page .story-mode .story-panel__exit,
+.map-page .story-mode .story-panel__sound,
+.map-page .story-mode .story-panel__phase,
+.map-page .story-mode .story-media-arrow,
+.map-page .story-mode .story-media-counter {
+  border: 2px solid var(--cartoon-ink);
+  box-shadow: 0 3px 0 var(--cartoon-ink);
+  font-family: var(--font-display);
+  text-transform: none;
+  font-variant-caps: normal;
+  letter-spacing: 0.06em;
+}
+
+.map-page .story-mode .story-button {
+  border-radius: 12px;
+  font-size: 1.05rem;
+}
+
+.map-page .story-mode .story-button:active,
+.map-page .story-mode .story-media-arrow:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--cartoon-ink);
+}
+
+.map-page .story-mode .story-panel__count,
+.map-page .story-mode .story-panel__day-range {
+  font-family: var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: none;
+  font-variant-caps: normal;
+  font-size: 1.05rem;
+}
+
+.map-page .story-mode .story-jump__dot {
+  border-width: 2px;
+  border-color: var(--cartoon-ink);
+  box-shadow: 0 2px 0 var(--cartoon-ink);
+  font-family: var(--font-display);
+}
+
+.map-page .story-mode .story-jump__dot.is-current {
+  box-shadow: 0 0 0 3px var(--cartoon-ink), 0 3px 0 var(--cartoon-ink);
+}
+
+/* Title screen lettering */
+.map-page .intro-cover__title,
+.map-page .intro-cover__start {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.map-page .intro-cover {
+  border: 3px solid var(--cartoon-ink);
+  border-radius: 18px;
+  outline: 3px double rgba(92, 64, 38, 0.6);
+  outline-offset: -12px;
+  box-shadow: 0 7px 0 var(--cartoon-ink), 0 30px 60px rgba(20, 40, 60, 0.3);
+}
+
+.map-page .intro-cover__start {
+  border: 3px solid var(--cartoon-ink);
+  border-radius: 12px;
+  box-shadow: 0 5px 0 #000;
+  text-transform: none;
+  font-variant-caps: normal;
+  letter-spacing: 0.12em;
+  font-size: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-wave svg,
+  .story-building__smoke,
+  .story-building__glow,
+  .story-building__candle,
+  .story-building__ripple {
+    animation: none !important;
+  }
+
+  .whale {
+    display: none;
+  }
+}
+
+.map-page .psych-map-legend__path {
+  width: 1.8rem;
+  height: 7px;
+  border: 2px solid #7a4f28;
+  border-radius: 999px;
+  background: #d9b27a;
+}
+
+.psych-map-legend__house {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}

@@ -2351,6 +2351,37 @@
     });
   }
 
+  // Cartoon wind: every so often a few swirls drift across the screen.
+  function createWindController() {
+    const layer = document.querySelector("[data-wind-layer]");
+
+    if (!layer || PREFERS_REDUCED_MOTION) {
+      return;
+    }
+
+    const swirlSvg = `<svg viewBox="0 0 120 40" aria-hidden="true"><path d="M2 24 C 30 24, 40 6, 58 10 C 74 14, 70 32, 56 30 C 46 28, 50 16, 62 18 M62 18 C 80 22, 96 26, 118 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+    function gust() {
+      const count = 2 + Math.floor(Math.random() * 2);
+
+      for (let index = 0; index < count; index += 1) {
+        const swirl = document.createElement("span");
+        swirl.className = "wind-swirl";
+        swirl.innerHTML = swirlSvg;
+        swirl.style.top = `${12 + Math.random() * 70}%`;
+        swirl.style.animationDelay = `${index * 0.9}s`;
+        swirl.style.setProperty("--swirl-scale", String(0.7 + Math.random() * 0.6));
+        swirl.addEventListener("animationend", () => swirl.remove());
+        layer.append(swirl);
+      }
+
+      // Next gust in roughly 1 to 2.5 minutes.
+      globalScope.setTimeout(gust, 60000 + Math.random() * 90000);
+    }
+
+    globalScope.setTimeout(gust, 15000);
+  }
+
   // One-time "How to explore" card shown the first time someone reaches the map.
   function showWelcomeTip() {
     const tipElement = document.querySelector("[data-welcome-tip]");
@@ -2716,6 +2747,7 @@
     const chapterCardController = createChapterCardController(elements);
     const abstractMapController = createAbstractMapController(elements);
     const questController = createQuestController();
+    createWindController();
     createThemeController(elements);
     const topTabController = createTopTabController(elements, mapController, abstractMapController);
     const storyController = createStoryController(

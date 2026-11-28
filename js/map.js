@@ -12,6 +12,19 @@
   const STORY_MARKER_PULSE_MS = 1650;
   const STORY_PATH_PANE = "storyPathPane";
   const TRAVELER_PANE = "travelerPane";
+  const BUILDING_PANE = "buildingPane";
+  const DECOR_PANE = "decorPane";
+  const ROAD_PANE = "roadPane";
+  const BUILDING_ICON_SIZE = Object.freeze([44, 44]);
+  // Building stands just above its dot so the coloured dot stays visible.
+  const BUILDING_ICON_ANCHOR = Object.freeze([22, 50]);
+  // Open water in the Gulf of Finland / Neva Bay and on the Neva.
+  const WAVE_POSITIONS = Object.freeze([
+    [59.955, 30.12], [59.93, 30.095], [59.975, 30.07], [59.905, 30.125],
+    [59.945, 30.155], [59.92, 30.06], [59.99, 30.11], [59.89, 30.08],
+    [59.9365, 30.297], [59.9415, 30.306], [59.957, 30.389]
+  ]);
+  const WHALE_POSITION = Object.freeze([59.94, 30.11]);
   const TOOLTIP_DIRECTIONS = Object.freeze(["top", "right", "left", "bottom"]);
   const ENABLE_PSYCHOLOGICAL_PATH = true;
   const ENABLE_PSYCHOLOGICAL_LEGEND = true;
@@ -504,7 +517,7 @@
   // Figure is 60x100 units drawn at 36x60px; anchored so it stands just to
   // the left of the story dot with its feet level with the dot.
   const TRAVELER_ICON_SIZE = Object.freeze([36, 60]);
-  const TRAVELER_ICON_ANCHOR = Object.freeze([42, 54]);
+  const TRAVELER_ICON_ANCHOR = Object.freeze([60, 54]);
   const PIN_ICON_ANCHOR = Object.freeze([18, 44]);
 
   function toLatLng(location) {
@@ -728,6 +741,7 @@
           }
 
           this.deferStoryMarkerElementSync(record);
+          this.addStoryBuilding(location);
         } else if (isAuxiliaryMarker) {
           const record = createAuxiliaryMarkerRecord(location, marker);
           this.auxiliaryMarkerRecords.push(record);
@@ -763,7 +777,9 @@
         }
       });
 
+      this.renderDirtRoad();
       this.renderPsychologicalPath();
+      this.addWaterDecorations();
       this.initPsychMapLegend();
       this.initPsychPhaseLabels();
 
@@ -814,6 +830,168 @@
           }
         });
       }
+    }
+
+    // A cartoon building sitting just above each story dot, drawn from the
+    // novel's description of the place. Clicking it opens that scene.
+    addStoryBuilding(location) {
+      if (!globalScope.StoryBuildings) {
+        return;
+      }
+
+      const firstSlide = Array.isArray(location.slideIndices) ? location.slideIndices[0] : null;
+      const storyEvent = Number.isInteger(firstSlide) ? this.storyEvents[firstSlide - 1] : null;
+      const svg = storyEvent ? globalScope.StoryBuildings.createBuildingSvg(storyEvent.id) : "";
+
+      if (!svg) {
+        return;
+      }
+
+      const building = globalScope.L.marker(toLatLng(location), {
+        icon: globalScope.L.divIcon({
+          className: "map-building",
+          html: svg,
+          iconSize: BUILDING_ICON_SIZE,
+          iconAnchor: BUILDING_ICON_ANCHOR
+        }),
+        keyboard: false,
+        title: location.label,
+        pane: this.ensureBuildingPane()
+      }).addTo(this.map);
+
+      building.on("click", () => this.handleLocationSelection(location));
+      this.buildingMarkers = this.buildingMarkers || [];
+      this.buildingMarkers.push(building);
+    }
+
+    ensureBuildingPane() {
+      if (!this.map.getPane(BUILDING_PANE)) {
+        const pane = this.map.createPane(BUILDING_PANE);
+        pane.style.zIndex = "590";
+      }
+
+      return BUILDING_PANE;
+    }
+
+    // A dirt road that winds through every story point in reading order.
+    renderDirtRoad() {
+      if (!this.map || !this.storyEvents.length || this.dirtRoadLayers) {
+        return;
+      }
+
+      if (!this.map.getPane(ROAD_PANE)) {
+        const pane = this.map.createPane(ROAD_PANE);
+        pane.style.zIndex = "380";
+        pane.style.pointerEvents = "none";
+      }
+
+      const points = this.storyEvents.map(toLatLng);
+      const edge = globalScope.L.polyline(points, {
+        color: "#7a4f28",
+        weight: 10,
+        opacity: 0.85,
+        lineCap: "round",
+        lineJoin: "round",
+        interactive: false,
+        pane: ROAD_PANE
+      }).addTo(this.map);
+      const surface = globalScope.L.polyline(points, {
+        color: "#d9b27a",
+        weight: 6,
+        opacity: 1,
+        lineCap: "round",
+        lineJoin: "round",
+        interactive: false,
+        pane: ROAD_PANE
+      }).addTo(this.map);
+      const ruts = globalScope.L.polyline(points, {
+        color: "#a87b48",
+        weight: 1.5,
+        opacity: 0.9,
+        dashArray: "2 7",
+        lineCap: "round",
+        interactive: false,
+        pane: ROAD_PANE
+      }).addTo(this.map);
+
+      this.dirtRoadLayers = [edge, surface, ruts];
+    }
+
+    // Animated waves on the gulf and the Neva, plus a whale in Neva Bay that
+    // surfaces every couple of minutes to spout or splash its tail.
+    addWaterDecorations() {
+      if (!this.map || this.waterDecorations) {
+        return;
+      }
+
+      if (!this.map.getPane(DECOR_PANE)) {
+        const pane = this.map.createPane(DECOR_PANE);
+        pane.style.zIndex = "350";
+        pane.style.pointerEvents = "none";
+      }
+
+      this.waterDecorations = WAVE_POSITIONS.map((latLng, index) => globalScope.L.marker(latLng, {
+        icon: globalScope.L.divIcon({
+          className: "map-wave",
+          html: `<svg viewBox="0 0 40 16" aria-hidden="true" style="animation-delay:${(index % 4) * -0.7}s"><path d="M2 10 q4.5 -6 9 0 t9 0 t9 0 t9 0" fill="none" stroke="#f2fbff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+          iconSize: [40, 16],
+          iconAnchor: [20, 8]
+        }),
+        interactive: false,
+        keyboard: false,
+        pane: DECOR_PANE
+      }).addTo(this.map));
+
+      const whale = globalScope.L.marker(WHALE_POSITION, {
+        icon: globalScope.L.divIcon({
+          className: "map-whale",
+          html: `<div class="whale" aria-hidden="true">
+            <div class="whale__body">
+              <svg viewBox="0 0 80 50">
+                <g class="whale__spout">
+                  <path d="M40 18 C38 8 30 6 28 2 M40 18 C40 8 40 4 40 0 M40 18 C42 8 50 6 52 2" fill="none" stroke="#e8f6ff" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="28" cy="3" r="2.5" fill="#e8f6ff"/><circle cx="52" cy="3" r="2.5" fill="#e8f6ff"/><circle cx="40" cy="1" r="2.5" fill="#e8f6ff"/>
+                </g>
+                <path d="M14 40 Q14 20 40 20 Q66 20 68 36 L74 30 L76 42 L66 42 Q60 48 40 48 Q14 48 14 40 Z" fill="#3c6fa3" stroke="#1d3550" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M18 42 Q40 50 64 42" fill="#cfe3f3" stroke="#1d3550" stroke-width="1.6"/>
+                <circle cx="26" cy="32" r="2.2" fill="#1d3550"/>
+                <circle cx="25.3" cy="31.3" r="0.7" fill="#ffffff"/>
+              </svg>
+            </div>
+            <div class="whale__tail">
+              <svg viewBox="0 0 60 50"><path d="M30 48 Q28 30 30 22 Q20 24 8 12 Q22 12 30 18 Q38 12 52 12 Q40 24 30 22" fill="#3c6fa3" stroke="#1d3550" stroke-width="2.2" stroke-linejoin="round"/>
+              <circle class="whale__drop" cx="14" cy="8" r="2.4" fill="#e8f6ff"/><circle class="whale__drop" cx="46" cy="6" r="2.4" fill="#e8f6ff"/><circle class="whale__drop" cx="30" cy="4" r="2" fill="#e8f6ff"/></svg>
+            </div>
+            <div class="whale__splash"></div>
+          </div>`,
+          iconSize: [80, 60],
+          iconAnchor: [40, 50]
+        }),
+        interactive: false,
+        keyboard: false,
+        pane: DECOR_PANE
+      }).addTo(this.map);
+
+      this.waterDecorations.push(whale);
+      this.scheduleWhale(whale, 6000);
+    }
+
+    scheduleWhale(whale, delayMs) {
+      globalScope.setTimeout(() => {
+        const element = whale.getElement();
+        const whaleElement = element ? element.querySelector(".whale") : null;
+
+        if (whaleElement) {
+          const move = Math.random() < 0.5 ? "is-spouting" : "is-splashing";
+          whaleElement.classList.remove("is-spouting", "is-splashing");
+          void whaleElement.offsetWidth;
+          whaleElement.classList.add(move);
+          globalScope.setTimeout(() => whaleElement.classList.remove(move), 5200);
+        }
+
+        // Next appearance in roughly 1.5 to 3 minutes.
+        this.scheduleWhale(whale, 90000 + Math.random() * 90000);
+      }, delayMs);
     }
 
     // The traveler gets its own layer above the place labels (Leaflet's
@@ -1384,7 +1562,8 @@
               <p><span class="psych-map-legend__marker psych-map-legend__marker--solid"></span> Solid marker = unvisited location</p>
               <p><span class="psych-map-legend__marker psych-map-legend__marker--faded"></span> Faded marker = already visited</p>
               <p><span class="psych-map-legend__marker psych-map-legend__marker--pulse"></span> Pulsing marker = current location</p>
-              <p><span class="psych-map-legend__path"></span> Connecting line = Raskolnikov’s psychological path through the city</p>
+              <p><span class="psych-map-legend__path"></span> Dirt road = Raskolnikov’s path through the city, point by point</p>
+              <p><span class="psych-map-legend__house" aria-hidden="true">&#8962;</span> Each building is drawn from the novel’s description of the place</p>
             </div>
           </div>
         `;
@@ -1653,14 +1832,14 @@
 
       switch (this.getTooltipDirection(location, index)) {
         case "right":
-          return isAuxiliaryMarker ? [24, -12] : [16, 0];
+          return isAuxiliaryMarker ? [24, -12] : [26, -10];
         case "left":
-          return isAuxiliaryMarker ? [-24, -12] : [-16, 0];
+          return isAuxiliaryMarker ? [-24, -12] : [-26, -10];
         case "bottom":
           return isAuxiliaryMarker ? [0, 18] : [0, 12];
         case "top":
         default:
-          return isAuxiliaryMarker ? [0, -20] : [0, -12];
+          return isAuxiliaryMarker ? [0, -20] : [0, -54];
       }
     }
 
