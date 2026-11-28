@@ -246,6 +246,9 @@
       storyMediaImageElement: document.querySelector("[data-story-media-image]"),
       storyMediaVideoElement: document.querySelector("[data-story-media-video]"),
       storyMediaGalleryElement: document.querySelector("[data-story-media-gallery]"),
+      storyMediaPrevButton: document.querySelector("[data-story-media-prev]"),
+      storyMediaNextButton: document.querySelector("[data-story-media-next]"),
+      storyMediaCounterElement: document.querySelector("[data-story-media-counter]"),
       storyMediaFallbackElement: document.querySelector("[data-story-media-fallback]"),
       storyBodyElement: document.querySelector("[data-story-body]"),
       storyDetailsBodyElement: document.querySelector("[data-story-details-body]"),
@@ -1149,6 +1152,7 @@
       elements.storyModeElement.dataset.mood = mood;
       elements.storyPanelElement.dataset.mood = mood;
       elements.storyPanelElement.dataset.phase = phase;
+      elements.storyModeElement.dataset.psychPhase = event.psychologyPhase || "isolation";
       elements.pageElement.dataset.storyMood = mood;
     }
 
@@ -1216,74 +1220,55 @@
     }
 
     function updateMediaGallerySelection() {
-      Array.from(elements.storyMediaGalleryElement.querySelectorAll("[data-story-media-thumb]")).forEach(
-        (button, index) => {
-          button.classList.toggle("is-active", index === state.activeMediaIndex);
-        }
-      );
+      const total = state.mediaItems.length;
+      const hasMultiple = total > 1;
+
+      if (elements.storyMediaPrevButton) {
+        elements.storyMediaPrevButton.hidden = !hasMultiple;
+      }
+
+      if (elements.storyMediaNextButton) {
+        elements.storyMediaNextButton.hidden = !hasMultiple;
+      }
+
+      if (elements.storyMediaCounterElement) {
+        elements.storyMediaCounterElement.hidden = !hasMultiple;
+        const activeItem = state.mediaItems[state.activeMediaIndex];
+        elements.storyMediaCounterElement.textContent = hasMultiple
+          ? `${activeItem ? activeItem.label : "Photo"} · ${state.activeMediaIndex + 1} of ${total}`
+          : "";
+      }
     }
 
+    // The thumbnail strip has been replaced by arrows on the sides of the
+    // photo, so the gallery container stays hidden.
     function renderMediaGallery() {
       elements.storyMediaGalleryElement.replaceChildren();
+      elements.storyMediaGalleryElement.hidden = true;
+      updateMediaGallerySelection();
+    }
 
-      if (state.mediaItems.length <= 1) {
-        elements.storyMediaGalleryElement.hidden = true;
+    function stepMedia(direction) {
+      const total = state.mediaItems.length;
+
+      if (total <= 1) {
         return;
       }
 
-      state.mediaItems.forEach((item, index) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "story-media-thumb";
-        button.dataset.storyMediaThumb = item.id;
-        button.dataset.mediaType = item.type;
-        button.setAttribute("aria-label", `View ${item.label}`);
-
-        const previewFrame = document.createElement("span");
-        previewFrame.className = "story-media-thumb__frame";
-
-        if (item.type === "image") {
-          const thumbnail = document.createElement("img");
-          thumbnail.className = "story-media-thumb__image";
-          thumbnail.src = item.src;
-          thumbnail.alt = "";
-          previewFrame.append(thumbnail);
-        } else {
-          previewFrame.classList.add("story-media-thumb__frame--video");
-          const badge = document.createElement("span");
-          badge.className = "story-media-thumb__video-badge";
-          badge.textContent = "Video";
-          previewFrame.append(badge);
-        }
-
-        const caption = document.createElement("span");
-        caption.className = "story-media-thumb__caption";
-        caption.textContent = item.label;
-
-        button.append(previewFrame, caption);
-
-        if (item.type === "video") {
-          const badge = document.createElement("span");
-          badge.className = "story-media-thumb__audio-note";
-          badge.textContent = "Sound available";
-          button.append(badge);
-        }
-
-        button.addEventListener("click", () => {
-          if (index === state.activeMediaIndex) {
-            return;
-          }
-
-          state.activeMediaIndex = index;
-          updateMediaGallerySelection();
-          renderActiveMedia();
-        });
-
-        elements.storyMediaGalleryElement.append(button);
-      });
-
-      elements.storyMediaGalleryElement.hidden = false;
+      state.activeMediaIndex = (state.activeMediaIndex + direction + total) % total;
       updateMediaGallerySelection();
+      renderActiveMedia();
+    }
+
+    // Warm the browser cache with every photo for this point so switching
+    // between them with the arrows is instant.
+    function preloadMediaItems() {
+      state.mediaItems.forEach((item) => {
+        if (item.type === "image") {
+          const preloadImage = new Image();
+          preloadImage.src = item.src;
+        }
+      });
     }
 
     function resetMediaElements() {
@@ -1371,6 +1356,9 @@
           elements.storyMediaImageElement.hidden = false;
           elements.storyMediaFrameElement.dataset.mediaState = "image";
           setStagePresentation("image", item.src);
+          elements.storyMediaImageElement.classList.remove("is-entering");
+          void elements.storyMediaImageElement.offsetWidth;
+          elements.storyMediaImageElement.classList.add("is-entering");
         };
 
         elements.storyMediaImageElement.onerror = () => {
@@ -1417,6 +1405,7 @@
     function renderMedia(event) {
       state.mediaItems = buildMediaItems(event);
       state.activeMediaIndex = 0;
+      preloadMediaItems();
       renderMediaGallery();
       renderActiveMedia();
     }
@@ -1751,6 +1740,35 @@
       elements.storyExitButton.addEventListener("click", returnToMap);
       elements.storyNextButton.addEventListener("click", handleNext);
       elements.storyBackButton.addEventListener("click", handleBack);
+
+      if (elements.storyMediaPrevButton) {
+        elements.storyMediaPrevButton.addEventListener("click", () => stepMedia(-1));
+      }
+
+      if (elements.storyMediaNextButton) {
+        elements.storyMediaNextButton.addEventListener("click", () => stepMedia(1));
+      }
+
+      // Left / right arrow keys flip between the photos of the current point.
+      document.addEventListener("keydown", (keyEvent) => {
+        if (keyEvent.key !== "ArrowLeft" && keyEvent.key !== "ArrowRight") {
+          return;
+        }
+
+        if (!elements.storyModeElement || elements.storyModeElement.hidden || state.isBusy) {
+          return;
+        }
+
+        const target = keyEvent.target;
+        if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "VIDEO")) {
+          return;
+        }
+
+        if (state.mediaItems.length > 1) {
+          keyEvent.preventDefault();
+          stepMedia(keyEvent.key === "ArrowLeft" ? -1 : 1);
+        }
+      });
     }
 
     attachEvents();
