@@ -1428,17 +1428,35 @@
       }
 
       elements.storyQuoteElement.textContent = event.quote || "";
-      elements.storyQuoteSourceElement.textContent = event.quoteSource || "";
-      elements.storyQuoteSourceElement.hidden = !event.quoteSource;
+      elements.storyQuoteSourceElement.replaceChildren();
       elements.storyAnalysisElement.textContent = event.analysis || "";
 
-      if (hasSourceUrl) {
-        elements.storySourceLinkElement.href = event.sourceUrl;
-        elements.storySourceLinkElement.hidden = false;
+      // Quote caption: "Source: Crime and Punishment (PDF) · Part 1, Chapter 3"
+      if (hasSourceUrl || event.quoteSource) {
+        if (hasSourceUrl) {
+          const sourceLink = document.createElement("a");
+          sourceLink.className = "story-panel__quote-link";
+          sourceLink.href = event.sourceUrl;
+          sourceLink.target = "_blank";
+          sourceLink.rel = "noreferrer";
+          sourceLink.textContent = "Fyodor Dostoevsky, Crime and Punishment (PDF)";
+          elements.storyQuoteSourceElement.append("Source: ", sourceLink);
+        }
+
+        if (event.quoteSource) {
+          elements.storyQuoteSourceElement.append(
+            hasSourceUrl ? ` · ${event.quoteSource}` : event.quoteSource
+          );
+        }
+
+        elements.storyQuoteSourceElement.hidden = false;
       } else {
-        elements.storySourceLinkElement.hidden = true;
-        elements.storySourceLinkElement.removeAttribute("href");
+        elements.storyQuoteSourceElement.hidden = true;
       }
+
+      // The source now lives in the quote caption, so the old bottom link is unused.
+      elements.storySourceLinkElement.hidden = true;
+      elements.storySourceLinkElement.removeAttribute("href");
     }
 
     // Reset every internal scroll region when a slide changes so later slides

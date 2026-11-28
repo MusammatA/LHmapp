@@ -4416,3 +4416,41 @@ body {
   .story-media-arrow--prev { left: 12px; }
   .story-media-arrow--next { right: 12px; }
 }
+
+/* Quote source link */
+.map-page .story-mode .story-panel__quote-source {
+  color: var(--story-ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.story-panel__quote-link {
+  color: var(--story-phase-accent, #6b5230);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.story-panel__quote-link:hover {
+  color: var(--story-ink, #2a1c12);
+}
+
+/* Never clip the story text: text blocks keep their full height, and the
+   drop cap stays inline so it cannot overhang or be cropped. */
+.map-page .story-mode .story-panel__body > :not(.story-panel__details) {
+  flex: 0 0 auto;
+  min-height: auto;
+  overflow: visible;
+}
+
+.map-page .story-mode .story-panel__description {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.map-page .story-mode .story-panel__description::first-letter {
+  float: none;
+  margin: 0 0.04em 0 0;
+  font-size: 1.9em;
+  line-height: 1;
+}

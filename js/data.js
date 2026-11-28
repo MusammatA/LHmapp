@@ -15,9 +15,14 @@
     "Sonya Confession": "confession"
   });
 
+  const QUOTE_SOURCE_URL =
+    "https://www.planetpublish.com/wp-content/uploads/2011/11/Crime_and_Punishment_T.pdf";
+
   function createStoryEvent(event) {
     return Object.freeze({
       ...event,
+      // Every slide's quote cites the same edition of the novel.
+      sourceUrl: QUOTE_SOURCE_URL,
       psychologyPhase:
         event.psychologyPhase
         || PSYCHOLOGY_PHASE_BY_TITLE[event.locationName]
@@ -58,8 +63,7 @@
         "“It was a tiny cupboard of a room about six paces in length. It had a poverty-stricken appearance with its dusty yellow paper peeling off the walls, and it was so low-pitched that a man of more than average height was ill at ease in it and felt every moment that he would knock his head against the ceiling.”",
       quoteSource: "Part 1, Chapter 3",
       analysis:
-        "Raskolnikov describes his room as a “cage” and even a “coffin” in other translations, a space so small and low that a tall person like him can barely stand in it. This physical confinement reflects his mental state, as he becomes trapped within his own thoughts and increasingly cut off from the outside world. The “yellowish,” peeling wallpaper suggests decay, mirroring his psychological deterioration as he isolates himself and begins to develop ideas that later form his theory of the extraordinary man. As he becomes completely absorbed in himself, the room becomes a space where his thoughts are not challenged but instead intensify. In this way, the room functions as the starting point of his crime, creating the conditions for his ideas to grow unchecked.",
-      sourceUrl: "https://www.gutenberg.org/files/2554/2554-h/2554-h.htm#link2HCH0003"
+        "Raskolnikov describes his room as a “cage” and even a “coffin” in other translations, a space so small and low that a tall person like him can barely stand in it. This physical confinement reflects his mental state, as he becomes trapped within his own thoughts and increasingly cut off from the outside world. The “yellowish,” peeling wallpaper suggests decay, mirroring his psychological deterioration as he isolates himself and begins to develop ideas that later form his theory of the extraordinary man. As he becomes completely absorbed in himself, the room becomes a space where his thoughts are not challenged but instead intensify. In this way, the room functions as the starting point of his crime, creating the conditions for his ideas to grow unchecked."
     }),
     createStoryEvent({
       id: "marmeladov-tavern",
@@ -86,8 +90,7 @@
       quote: "“Raskolnikov listened attentively.”",
       quoteSource: "Page 38",
       analysis:
-        "The tavern scene is the first sign that Raskolnikov cannot sustain emotional detachment in the presence of real suffering. Marmeladov tells his story of failure and guilt, and instead of judging him the way his theory suggests, Raskolnikov actually listens and feels sympathy for him. This shows a clear contradiction in his thinking: even though he’s starting to believe some people are “worthless” in society, he still can’t ignore their suffering. The tavern scene makes it clear that his ideas and his emotions don’t match, and that his theory isn’t as solid as he thinks.",
-      sourceUrl: "https://www.planetpublish.com/wp-content/uploads/2011/11/Crime_and_Punishment_T.pdf"
+        "The tavern scene is the first sign that Raskolnikov cannot sustain emotional detachment in the presence of real suffering. Marmeladov tells his story of failure and guilt, and instead of judging him the way his theory suggests, Raskolnikov actually listens and feels sympathy for him. This shows a clear contradiction in his thinking: even though he’s starting to believe some people are “worthless” in society, he still can’t ignore their suffering. The tavern scene makes it clear that his ideas and his emotions don’t match, and that his theory isn’t as solid as he thinks."
     }),
     createStoryEvent({
       id: "marmeladov-tenement",
