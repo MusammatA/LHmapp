@@ -4,11 +4,12 @@
   const TILE_LAYER_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
   const TILE_LAYER_ATTRIBUTION = "&copy; OpenStreetMap contributors";
   const STORY_MARKER_FOCUS_ZOOM = 15;
-  const COMPACT_LABEL_MAX_ZOOM = 14;
+  const COMPACT_LABEL_MAX_ZOOM = 15;
   const GLOBAL_MAP_MAX_ZOOM = 3;
   const STORY_MARKER_OPEN_DELAY_MS = 420;
   const STORY_MARKER_PULSE_MS = 1650;
   const STORY_PATH_PANE = "storyPathPane";
+  const TRAVELER_PANE = "travelerPane";
   const TOOLTIP_DIRECTIONS = Object.freeze(["top", "right", "left", "bottom"]);
   const ENABLE_PSYCHOLOGICAL_PATH = true;
   const ENABLE_PSYCHOLOGICAL_LEGEND = true;
@@ -792,6 +793,18 @@
       this.mapElement.classList.toggle("is-labels-compact", this.map.getZoom() < COMPACT_LABEL_MAX_ZOOM);
     }
 
+    // The traveler gets its own layer above the place labels (Leaflet's
+    // tooltip layer is 650), so labels can never cover him.
+    ensureTravelerPane() {
+      if (!this.map.getPane(TRAVELER_PANE)) {
+        const pane = this.map.createPane(TRAVELER_PANE);
+        pane.style.zIndex = "660";
+        pane.style.pointerEvents = "none";
+      }
+
+      return TRAVELER_PANE;
+    }
+
     ensureStoryPathPane() {
       if (!this.map) {
         return;
@@ -1123,7 +1136,7 @@
           }),
           interactive: false,
           keyboard: false,
-          zIndexOffset: 900
+          pane: this.ensureTravelerPane()
         }).addTo(this.map);
         this.travelerSlideNumber = slideNumber;
         return;

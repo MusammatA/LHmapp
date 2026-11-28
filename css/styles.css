@@ -5596,3 +5596,95 @@ body {
     left: calc(100% - 54px);
   }
 }
+
+/* Natural stroll: speed is set from the distance in JS (--walk-duration),
+   and the stride below is timed to that speed so the feet don't slide. */
+.story-street__walker {
+  transition: left var(--walk-duration, 30s) linear;
+}
+
+.story-street__walker.is-walking .mystery-figure__leg--left,
+.story-street__walker.is-walking .mystery-figure__leg--right {
+  animation-name: figure-stride;
+  animation-duration: 0.9s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: normal;
+}
+
+.story-street__walker.is-walking .mystery-figure__leg--right {
+  animation-delay: -0.45s;
+}
+
+.story-street__walker.is-walking .mystery-figure__body {
+  animation: figure-step-bob 0.45s ease-in-out infinite;
+}
+
+.story-street__walker.is-walking .mystery-figure__left-arm {
+  transform-box: view-box;
+  transform-origin: 20px 44px;
+  animation: figure-arm-swing 0.9s ease-in-out infinite;
+}
+
+/* Leg swings forward, plants, then pushes back */
+@keyframes figure-stride {
+  0% { transform: rotate(26deg); }
+  50% { transform: rotate(-26deg); }
+  100% { transform: rotate(26deg); }
+}
+
+/* Body dips at each footfall and rises between */
+@keyframes figure-step-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.2px); }
+}
+
+@keyframes figure-arm-swing {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-street__walker.is-walking .mystery-figure__left-arm {
+    animation: none !important;
+  }
+}
+
+/* Smaller, tidier place labels when zoomed in */
+.map-page .leaflet-tooltip.location-label--story {
+  max-width: 12rem;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.map-page .leaflet-tooltip.location-label--story .location-label__content {
+  gap: 6px;
+}
+
+.map-page .leaflet-tooltip.location-label--story .location-label__index {
+  min-width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.62rem;
+}
+
+.map-page .leaflet-tooltip.location-label--story .location-label__text {
+  display: inline;
+}
+
+.map-canvas.is-labels-compact .leaflet-tooltip.location-label--story:hover,
+.map-canvas.is-labels-compact .leaflet-tooltip.location-label--story.location-label--hovered,
+.map-canvas.is-labels-compact .leaflet-tooltip.location-label--story.location-label--active {
+  padding: 5px 10px;
+}
+
+/* Labels sit a little apart from the dot so the figure stays clear */
+.map-page .leaflet-tooltip.location-label--story.leaflet-tooltip-left {
+  margin-left: -6px;
+}
+
+.map-page .leaflet-tooltip.location-label--story {
+  max-width: none;
+  white-space: nowrap;
+}

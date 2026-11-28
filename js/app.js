@@ -14,6 +14,7 @@
   const MAP_AMBIENT_SOUND_PATH = "Wind Sound SOUND EFFECT - No Copyright[Download Free].mp3";
   const AMBIENT_AUDIO_SESSION_KEY = "geography-of-guilt.ambient-muted.v2";
   const STORY_PROGRESS_KEY = "geography-of-guilt.story-progress.v1";
+  const STREET_WALK_SPEED_PX_PER_S = 28;
   const QUEST_DISCOVERED_KEY = "geography-of-guilt.discovered.v1";
   const QUEST_PHASE_LABELS = Object.freeze({
     isolation: "Isolation",
@@ -1303,6 +1304,14 @@
       walkerElement.classList.remove("is-walking", "is-waiting", "is-returning");
       void walkerElement.offsetWidth;
       walkerElement.classList.remove("is-resetting");
+
+      // Walk at a steady, unhurried pace that matches the stride animation,
+      // so he takes real steps instead of gliding.
+      const street = walkerElement.parentElement;
+      const distance = street
+        ? Math.max(0, street.clientWidth - walkerElement.offsetWidth * 1.3 - 12)
+        : 0;
+      walkerElement.style.setProperty("--walk-duration", `${Math.max(4, distance / STREET_WALK_SPEED_PX_PER_S)}s`);
 
       globalScope.requestAnimationFrame(() => {
         walkerElement.classList.add("is-walking");
