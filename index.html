@@ -8,7 +8,7 @@
     content="An interactive map and narrative slideshow tracing Raskolnikov's psychology through Crime and Punishment."
   >
   <title>Through the Mind of Raskolnikov</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261128e">
+  <link rel="stylesheet" href="css/styles.css?v=20261128f">
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -26,9 +26,34 @@
       data-intro-screen
       aria-label="Enter the map experience"
     >
-      <span class="intro-screen__content">
-        <span class="intro-screen__title">Welcome to Through the Mind of Raskolnikov</span>
-        <span class="intro-screen__prompt">Click to begin</span>
+      <span class="intro-screen__content intro-cover">
+        <span class="intro-cover__corner intro-cover__corner--tl" aria-hidden="true">&#10086;</span>
+        <span class="intro-cover__corner intro-cover__corner--tr" aria-hidden="true">&#10086;</span>
+        <span class="intro-cover__corner intro-cover__corner--bl" aria-hidden="true">&#10086;</span>
+        <span class="intro-cover__corner intro-cover__corner--br" aria-hidden="true">&#10086;</span>
+
+        <span class="intro-cover__cyrillic" lang="ru">Преступление и наказание</span>
+        <span class="intro-cover__eyebrow">A Literary Quest &middot; St. Petersburg, 1866</span>
+        <span class="intro-screen__title intro-cover__title">Through the Mind of Raskolnikov</span>
+        <span class="intro-cover__rule" aria-hidden="true">&#10022; &#10086; &#10022;</span>
+
+        <span class="intro-cover__quest">
+          <span class="intro-cover__stat"><strong>13</strong> locations</span>
+          <span class="intro-cover__stat"><strong>5</strong> phases</span>
+          <span class="intro-cover__stat"><strong>14</strong> days</span>
+        </span>
+
+        <span class="intro-cover__gems" data-intro-gems aria-hidden="true">
+          <span class="intro-cover__gem phase-isolation" data-gem-phase="isolation" title="Isolation"></span>
+          <span class="intro-cover__gem phase-conflict" data-gem-phase="conflict" title="Conflict"></span>
+          <span class="intro-cover__gem phase-rupture" data-gem-phase="rupture" title="Rupture"></span>
+          <span class="intro-cover__gem phase-separation" data-gem-phase="separation" title="Separation"></span>
+          <span class="intro-cover__gem phase-confession" data-gem-phase="confession" title="Confession"></span>
+        </span>
+        <span class="intro-cover__progress" data-intro-progress>Journey not yet begun</span>
+
+        <span class="intro-screen__prompt intro-cover__start">&#9654;&nbsp; Press to Begin</span>
+        <span class="intro-cover__hint">Click anywhere or press Enter</span>
       </span>
     </button>
 
@@ -394,8 +419,8 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
   ></script>
-  <script defer src="js/data.js?v=20261128e"></script>
-  <script defer src="js/map.js?v=20261128e"></script>
-  <script defer src="js/app.js?v=20261128e"></script>
+  <script defer src="js/data.js?v=20261128f"></script>
+  <script defer src="js/map.js?v=20261128f"></script>
+  <script defer src="js/app.js?v=20261128f"></script>
 </body>
 </html>

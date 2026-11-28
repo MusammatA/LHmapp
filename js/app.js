@@ -2268,7 +2268,48 @@
       }
     }
 
-    elements.introElement.addEventListener("click", beginIntroDismissal);
+    // Game-style progress on the title screen: light up the phase gems the
+    // reader has reached and show how many points they have read.
+    (function renderIntroProgress() {
+      const gemElements = Array.from(document.querySelectorAll("[data-gem-phase]"));
+      const progressElement = document.querySelector("[data-intro-progress]");
+      let savedIndex = 0;
+
+      try {
+        const value = Number(globalScope.localStorage.getItem(STORY_PROGRESS_KEY));
+        savedIndex = Number.isInteger(value) && value > 0 && value < STORY_EVENTS.length ? value : 0;
+      } catch (error) {
+        savedIndex = 0;
+      }
+
+      const reachedPhases = new Set(
+        STORY_EVENTS.slice(0, savedIndex + 1).map((storyEvent) => storyEvent.psychologyPhase)
+      );
+
+      gemElements.forEach((gem) => {
+        gem.classList.toggle("is-lit", savedIndex > 0 && reachedPhases.has(gem.dataset.gemPhase));
+      });
+
+      if (progressElement) {
+        progressElement.textContent = savedIndex > 0
+          ? `Chapter progress: ${savedIndex + 1} of ${STORY_EVENTS.length} points read`
+          : "Journey not yet begun";
+      }
+    })();
+
+    function handleIntroKey(keyEvent) {
+      if (keyEvent.key === "Enter" || keyEvent.key === " ") {
+        keyEvent.preventDefault();
+        document.removeEventListener("keydown", handleIntroKey);
+        beginIntroDismissal();
+      }
+    }
+
+    document.addEventListener("keydown", handleIntroKey);
+    elements.introElement.addEventListener("click", () => {
+      document.removeEventListener("keydown", handleIntroKey);
+      beginIntroDismissal();
+    });
     elements.introElement.addEventListener("transitionend", handleTransitionEnd);
   }
 

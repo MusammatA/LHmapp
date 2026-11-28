@@ -4908,3 +4908,226 @@ body {
     justify-content: center;
   }
 }
+
+/* ================================================================== */
+/* Title screen: old Russian novel cover + game-style start            */
+/* ================================================================== */
+.map-page .intro-screen {
+  --cover-paper: #fbf6e8;
+  --cover-ink: #2a1c12;
+  --cover-ink-soft: #6b5640;
+  --cover-rule: rgba(92, 64, 38, 0.6);
+  --cover-accent: #8a1c1c;
+  color: var(--cover-ink);
+  backdrop-filter: none;
+}
+
+/* Light mode: blue fade over the softly blurred map */
+.map-page[data-ui-theme="light"] .intro-screen {
+  background:
+    radial-gradient(ellipse at center, rgba(255, 255, 255, 0.55), transparent 60%),
+    linear-gradient(180deg, rgba(185, 217, 235, 0.92) 0%, rgba(185, 217, 235, 0.7) 45%, rgba(255, 255, 255, 0.88) 100%);
+}
+
+.map-page[data-ui-theme="light"].is-intro-active .map-canvas,
+.map-page[data-ui-theme="light"].is-intro-leaving .map-canvas {
+  filter: blur(6px) saturate(0.6);
+  transform: scale(1.028);
+}
+
+/* Dark mode: deep ink-blue night over St. Petersburg */
+.map-page[data-ui-theme="dark"] .intro-screen {
+  background:
+    radial-gradient(ellipse at center, rgba(40, 60, 80, 0.35), transparent 60%),
+    linear-gradient(180deg, rgba(12, 20, 30, 0.9), rgba(5, 8, 12, 0.95));
+}
+
+/* The book cover */
+.intro-cover {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(680px, calc(100vw - 32px));
+  padding: clamp(32px, 5vw, 52px) clamp(22px, 5vw, 56px) clamp(28px, 4vw, 40px);
+  border: 6px double var(--cover-rule);
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at center, transparent 60%, rgba(92, 64, 38, 0.12) 100%),
+    repeating-linear-gradient(0deg, rgba(92, 64, 38, 0.025) 0 1px, transparent 1px 3px),
+    var(--cover-paper);
+  box-shadow:
+    0 0 0 10px rgba(251, 246, 232, 0.55),
+    0 30px 70px rgba(20, 40, 60, 0.3);
+  text-shadow: none;
+  animation: intro-cover-rise 900ms var(--transition-ease) both;
+}
+
+.intro-cover__corner {
+  position: absolute;
+  color: var(--cover-rule);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.intro-cover__corner--tl { top: 10px; left: 12px; transform: rotate(-45deg); }
+.intro-cover__corner--tr { top: 10px; right: 12px; transform: rotate(45deg) scaleX(-1); }
+.intro-cover__corner--bl { bottom: 10px; left: 12px; transform: rotate(-135deg) scaleX(-1); }
+.intro-cover__corner--br { right: 12px; bottom: 10px; transform: rotate(135deg); }
+
+.intro-cover__cyrillic {
+  color: var(--cover-accent);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-style: italic;
+  letter-spacing: 0.06em;
+}
+
+.intro-cover__eyebrow {
+  color: var(--cover-ink-soft);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  font-variant-caps: all-small-caps;
+}
+
+.map-page .intro-cover__title {
+  color: var(--cover-ink);
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+}
+
+.intro-cover__rule {
+  color: var(--cover-rule);
+  font-size: 1.1rem;
+  letter-spacing: 0.4em;
+}
+
+/* Quest summary, like a game's mission card */
+.intro-cover__quest {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.intro-cover__stat {
+  padding: 6px 14px;
+  border: 1px solid var(--cover-rule);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--cover-ink-soft);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-caps: all-small-caps;
+}
+
+.intro-cover__stat strong {
+  color: var(--cover-ink);
+  font-size: 1.05rem;
+  letter-spacing: 0;
+}
+
+/* Phase gems: light up as the reader progresses */
+.intro-cover__gems {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.intro-cover__gem {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--dot-outline, #6b6b6b);
+  border-radius: 50% 50% 50% 0;
+  background: rgba(255, 255, 255, 0.4);
+  opacity: 0.45;
+  transform: rotate(-45deg);
+  transition: opacity 300ms ease, background 300ms ease, box-shadow 300ms ease;
+}
+
+.intro-cover__gem.is-lit {
+  background: var(--dot-fill, #ffffff);
+  opacity: 1;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--dot-outline, #6b6b6b) 55%, transparent);
+}
+
+.intro-cover__gem.phase-isolation { --dot-fill: #fff3b0; --dot-outline: #a68a1f; }
+.intro-cover__gem.phase-conflict { --dot-fill: #ffd3a5; --dot-outline: #b8691f; }
+.intro-cover__gem.phase-rupture { --dot-fill: #ffb3b3; --dot-outline: #b33a3a; }
+.intro-cover__gem.phase-separation { --dot-fill: #bfdfff; --dot-outline: #3f78b3; }
+.intro-cover__gem.phase-confession { --dot-fill: #ffffff; --dot-outline: #6b6b6b; }
+
+.intro-cover__progress {
+  color: var(--cover-ink-soft);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+/* Pulsing game-style start prompt */
+.map-page .intro-cover__start {
+  margin-top: 8px;
+  padding: 13px 30px;
+  border: 1px solid var(--cover-ink);
+  border-radius: 4px;
+  background: var(--cover-ink);
+  color: #fbf6e8;
+  font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+  letter-spacing: 0.26em;
+  box-shadow: 0 10px 24px rgba(42, 28, 18, 0.3);
+  animation: intro-start-pulse 1.8s ease-in-out infinite;
+}
+
+.intro-screen:hover .intro-cover__start,
+.intro-screen:focus-visible .intro-cover__start {
+  background: var(--cover-accent);
+  border-color: var(--cover-accent);
+}
+
+.intro-cover__hint {
+  color: var(--cover-ink-soft);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+}
+
+.map-page .intro-screen:focus-visible {
+  outline: none;
+}
+
+.map-page .intro-screen:focus-visible .intro-cover {
+  outline: 3px solid #3f78b3;
+  outline-offset: 6px;
+}
+
+@keyframes intro-start-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 10px 24px rgba(42, 28, 18, 0.3); }
+  50% { transform: scale(1.05); box-shadow: 0 14px 32px rgba(42, 28, 18, 0.42); }
+}
+
+@keyframes intro-cover-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-cover,
+  .map-page .intro-cover__start {
+    animation: none;
+  }
+}
+
+.map-page .intro-screen {
+  font-family: var(--font-body);
+}
+
+.map-page .intro-cover__title {
+  max-width: 14ch;
+  text-wrap: balance;
+}
+
+.intro-cover {
+  width: min(720px, calc(100vw - 32px));
+}
