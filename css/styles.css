@@ -5005,32 +5005,6 @@ body {
   letter-spacing: 0.4em;
 }
 
-/* Quest summary, like a game's mission card */
-.intro-cover__quest {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
-.intro-cover__stat {
-  padding: 6px 14px;
-  border: 1px solid var(--cover-rule);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.6);
-  color: var(--cover-ink-soft);
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-variant-caps: all-small-caps;
-}
-
-.intro-cover__stat strong {
-  color: var(--cover-ink);
-  font-size: 1.05rem;
-  letter-spacing: 0;
-}
-
 /* Phase gems: light up as the reader progresses */
 .intro-cover__gems {
   display: flex;
