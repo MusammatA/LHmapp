@@ -1,8 +1,9 @@
 (function attachMapController(globalScope) {
   const DEFAULT_MAP_CENTER = Object.freeze([59.9311, 30.3609]);
   const DEFAULT_MAP_ZOOM = 12;
-  const TILE_LAYER_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-  const TILE_LAYER_ATTRIBUTION = "&copy; OpenStreetMap contributors";
+  const TILE_LAYER_URL = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+  const TILE_LAYER_ATTRIBUTION =
+    "&copy; OpenStreetMap contributors &copy; CARTO";
   const STORY_MARKER_FOCUS_ZOOM = 15;
   const GLOBAL_MAP_MAX_ZOOM = 3;
   const STORY_MARKER_OPEN_DELAY_MS = 420;
@@ -639,6 +640,7 @@
 
       this.tileLayer = globalScope.L.tileLayer(TILE_LAYER_URL, {
         attribution: TILE_LAYER_ATTRIBUTION,
+        subdomains: "abcd",
         maxZoom: 19
       }).addTo(this.map);
 

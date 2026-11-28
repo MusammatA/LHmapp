@@ -23,7 +23,7 @@
   );
   const STORY_SOUND_FADE_MS = 700;
   const STORY_SOUND_MIN_VOLUME = 0.1;
-  const STORY_SOUND_MAX_VOLUME = 0.25;
+  const STORY_SOUND_MAX_VOLUME = 1;
   const STORY_SOUND_DEFAULT_VOLUME = 0.25;
   const SUPPORTED_MEDIA_EXTENSIONS = Object.freeze([
     ".png",
@@ -86,7 +86,7 @@
     "separation",
     "confession"
   ]);
-  const DEFAULT_THEME = "default";
+  const DEFAULT_THEME = "light";
 
   function getPsychologyPhaseLabel(event) {
     return PSYCHOLOGY_PHASE_LABELS[event && event.psychologyPhase] || "Isolation";
@@ -1782,7 +1782,7 @@
     }
 
     function setTheme(themeName) {
-      state.theme = themeName === "contrast" ? "contrast" : DEFAULT_THEME;
+      state.theme = themeName === "dark" ? "dark" : "light";
       render();
     }
 
