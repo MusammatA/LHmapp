@@ -886,35 +886,22 @@
       }
 
       const points = this.storyEvents.map(toLatLng);
-      const edge = globalScope.L.polyline(points, {
-        color: "#7a4f28",
-        weight: 10,
-        opacity: 0.85,
+      const roadLine = (style) => globalScope.L.polyline(points, {
         lineCap: "round",
         lineJoin: "round",
         interactive: false,
-        pane: ROAD_PANE
-      }).addTo(this.map);
-      const surface = globalScope.L.polyline(points, {
-        color: "#d9b27a",
-        weight: 6,
-        opacity: 1,
-        lineCap: "round",
-        lineJoin: "round",
-        interactive: false,
-        pane: ROAD_PANE
-      }).addTo(this.map);
-      const ruts = globalScope.L.polyline(points, {
-        color: "#a87b48",
-        weight: 1.5,
-        opacity: 0.9,
-        dashArray: "2 7",
-        lineCap: "round",
-        interactive: false,
-        pane: ROAD_PANE
+        pane: ROAD_PANE,
+        ...style
       }).addTo(this.map);
 
-      this.dirtRoadLayers = [edge, surface, ruts];
+      // Layered so the story road reads clearly against the tan streets:
+      // pale halo, dark ink edge, rich brown surface, cream centre dashes.
+      const halo = roadLine({ color: "#fff8e6", weight: 17, opacity: 0.85 });
+      const edge = roadLine({ color: "#2a1c12", weight: 12, opacity: 1 });
+      const surface = roadLine({ color: "#b5652b", weight: 8, opacity: 1 });
+      const ruts = roadLine({ color: "#fff1cf", weight: 2, opacity: 0.95, dashArray: "6 9", lineCap: "butt" });
+
+      this.dirtRoadLayers = [halo, edge, surface, ruts];
     }
 
     // Animated waves on the gulf and the Neva, plus a whale in Neva Bay that
@@ -973,7 +960,7 @@
       }).addTo(this.map);
 
       this.waterDecorations.push(whale);
-      this.scheduleWhale(whale, 6000);
+      this.scheduleWhale(whale, 4000);
     }
 
     scheduleWhale(whale, delayMs) {
@@ -989,8 +976,8 @@
           globalScope.setTimeout(() => whaleElement.classList.remove(move), 5200);
         }
 
-        // Next appearance in roughly 1.5 to 3 minutes.
-        this.scheduleWhale(whale, 90000 + Math.random() * 90000);
+        // Next appearance in roughly 25 to 45 seconds.
+        this.scheduleWhale(whale, 25000 + Math.random() * 20000);
       }, delayMs);
     }
 

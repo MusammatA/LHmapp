@@ -2355,6 +2355,11 @@
   function createWindController() {
     const layer = document.querySelector("[data-wind-layer]");
 
+    if (PREFERS_REDUCED_MOTION) {
+      // Also freeze the drifting water pattern on the map.
+      document.querySelectorAll(".cartoon-map-water-motion").forEach((animation) => animation.remove());
+    }
+
     if (!layer || PREFERS_REDUCED_MOTION) {
       return;
     }
@@ -2375,11 +2380,11 @@
         layer.append(swirl);
       }
 
-      // Next gust in roughly 1 to 2.5 minutes.
-      globalScope.setTimeout(gust, 60000 + Math.random() * 90000);
+      // Next gust in roughly 18 to 35 seconds.
+      globalScope.setTimeout(gust, 18000 + Math.random() * 17000);
     }
 
-    globalScope.setTimeout(gust, 15000);
+    globalScope.setTimeout(gust, 5000);
   }
 
   // One-time "How to explore" card shown the first time someone reaches the map.

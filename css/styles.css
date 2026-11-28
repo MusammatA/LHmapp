@@ -6256,3 +6256,9 @@ body {
   font-size: 1.1rem;
   line-height: 1;
 }
+
+.map-page .psych-map-legend__path {
+  border-color: #2a1c12;
+  background: #b5652b;
+  box-shadow: 0 0 0 2px #fff8e6;
+}
