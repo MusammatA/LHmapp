@@ -108,131 +108,145 @@
     return `<g stroke="${color}" stroke-width="1.3" fill="none" stroke-linecap="round">${marks.join("")}</g>`;
   }
 
-  function sonya() {
+  // Both figures are drawn as single continuous silhouettes (so shoulders,
+  // arms and bodies read as one connected shape), with folds, lacing and
+  // embroidery added inside as fine lines. Drawing order matters: her body,
+  // then his body (his arm wraps around her back), then her head resting on
+  // his shoulder, then his head.
+
+  function raskolnikovLower() {
     return `
-    <g class="epilogue-sonya">
-      <!-- full skirt pooling in the grass -->
-      <path d="M452 456 C450 424 466 398 494 388 L532 388 C562 398 584 424 590 456 C548 470 494 470 452 456 Z" fill="url(#ep-dress)"/>
-      <path d="M470 452 C472 426 482 404 498 394 M520 392 C530 412 534 434 536 460 M556 452 C552 428 544 408 532 396" fill="none" stroke="#d9c49a" stroke-width="2"/>
-      <path d="M452 456 q7 7 14 0 q7 7 14 0 q7 7 14 0 q7 7 14 0 q7 7 14 0 q7 7 14 0 q7 7 14 0 q7 7 14 0 q7 7 14 0 q7 7 14 0" fill="#f7eedb" stroke="${INK}" stroke-width="1.8"/>
+      <!-- neck (shows between collar and hair) -->
+      <path d="M401 262 C401 254 425 254 425 262 L427 300 L399 300 Z" fill="#d9b48e"/>
+      <!-- loose dark trousers, seated -->
+      <path d="M338 446 C334 424 350 410 372 408 L458 408 C474 414 482 430 478 448 C440 460 372 460 338 446 Z" fill="url(#ep-trousers)"/>
+      <path d="M368 418 C372 432 368 446 362 456 M444 416 C448 430 452 444 458 454" fill="none" stroke="#283040" stroke-width="1.4"/>
+      <!-- boot -->
+      <path d="M318 454 C312 440 322 432 338 434 L350 440 L350 458 C336 462 324 462 318 454 Z" fill="#3a2a1c"/>`;
+  }
 
-      <!-- fitted bodice, laced down the back -->
-      <path d="M488 394 C484 372 485 344 492 326 C498 314 524 312 534 322 C541 340 542 372 536 394 Z" fill="url(#ep-bodice)"/>
-      <path d="M511 324 L511 392" stroke="#c8ae7e" stroke-width="1.4"/>
-      <path d="M506 332 L516 340 L506 348 L516 356 L506 364 L516 372 L506 380" fill="none" stroke="#9b7a4a" stroke-width="1.2"/>
-      <!-- shadow on the side turned toward him -->
-      <path d="M492 330 C488 350 488 372 490 390 L500 392 C496 372 496 350 500 328 Z" fill="#b8996a" stroke="none" opacity="0.55"/>
-      <!-- pale-blue sash tied in a bow at the back of her waist -->
-      <path d="M487 384 C504 391 522 391 538 384 L539 395 C522 402 504 402 486 395 Z" fill="#9cc0e2"/>
-      <path d="M498 389 C490 380 480 382 482 390 C484 398 494 397 498 392 Z" fill="#b4d1ec"/>
-      <path d="M506 389 C514 380 524 382 522 390 C520 398 510 397 506 392 Z" fill="#b4d1ec"/>
-      <circle cx="502" cy="391" r="3.2" fill="#9cc0e2"/>
-      <path d="M500 394 C498 406 494 416 490 424 L496 426 C500 416 502 406 502 396 Z" fill="#9cc0e2"/>
-      <path d="M504 394 C508 406 512 414 518 422 L512 426 C506 416 504 406 503 396 Z" fill="#b4d1ec"/>
+  function sonyaBody() {
+    return `
+      <!-- neck, angled toward him -->
+      <path d="M500 324 C498 314 498 306 490 300 L503 294 C510 302 515 312 515 324 Z" fill="#ecd3b0"/>
+      <!-- one silhouette: puff sleeves, shoulders, bodice, resting arm, full skirt -->
+      <path d="M468 454
+               C464 426 476 404 494 396
+               C491 380 489 364 488 350
+               C477 348 472 330 482 322
+               C488 316 498 318 503 322
+               C510 319 520 318 528 319
+               C534 316 546 316 552 322
+               C562 330 560 346 550 350
+               C556 364 560 380 556 396
+               C552 401 546 401 543 396
+               C544 384 542 370 538 360
+               C540 374 540 386 538 396
+               C560 404 580 426 588 454
+               C548 468 500 468 468 454 Z" fill="url(#ep-dress)"/>
+      <!-- bodice shading, seams and back lacing -->
+      <path d="M492 352 C490 368 492 382 494 394" fill="none" stroke="#b39a6c" stroke-width="5" opacity="0.45"/>
+      <path d="M512 324 L512 392" fill="none" stroke="#bfa477" stroke-width="1.2"/>
+      <path d="M507 332 L517 339 L507 346 L517 353 L507 360 L517 367 L507 374 L517 381" fill="none" stroke="#8c6c40" stroke-width="1.1"/>
+      <path d="M486 326 C489 334 490 342 489 348 M478 330 C482 336 484 342 484 346 M548 324 C546 332 545 340 546 348 M556 330 C552 336 551 342 551 346" fill="none" stroke="#c8ae80" stroke-width="1.1"/>
+      <path d="M489 350 C493 348 497 348 500 351 M538 350 C542 347 546 347 550 350" fill="none" stroke="#c8ae80" stroke-width="1.2"/>
+      <!-- skirt folds and ruffled hem -->
+      <path d="M484 446 C486 424 492 408 502 400 M520 400 C524 418 526 438 526 460 M560 448 C556 428 548 412 538 402" fill="none" stroke="#bfa477" stroke-width="1.3"/>
+      <path d="M470 454 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0" fill="none" stroke="#bfa477" stroke-width="1.3"/>
+      <!-- hand resting on her lap -->
+      <path d="M543 394 C544 402 554 404 557 396" fill="#ecd3b0" stroke-width="1.2"/>
+      <!-- pale-blue sash with a bow at the back of the waist -->
+      <path d="M493 390 C508 396 524 396 539 390 L540 399 C524 406 508 406 492 399 Z" fill="#9cc0e2" stroke-width="1.4"/>
+      <path d="M512 395 C503 386 492 388 494 396 C496 403 506 402 512 397 Z" fill="#b4d1ec" stroke-width="1.3"/>
+      <path d="M512 395 C521 386 532 388 530 396 C528 403 518 402 512 397 Z" fill="#b4d1ec" stroke-width="1.3"/>
+      <circle cx="512" cy="396" r="3" fill="#9cc0e2" stroke-width="1.2"/>
+      <path d="M510 399 C508 410 504 420 499 428 L505 430 C509 421 512 411 512 401 Z" fill="#9cc0e2" stroke-width="1.2"/>
+      <path d="M514 399 C517 410 521 418 527 426 L521 429 C516 420 513 411 513 401 Z" fill="#b4d1ec" stroke-width="1.2"/>`;
+  }
 
-      <!-- puffed sleeves with gathers -->
-      <path d="M488 320 C474 322 470 344 484 354 C496 356 502 338 498 322 Z" fill="url(#ep-bodice)"/>
-      <path d="M480 330 q4 8 2 18 M488 324 q4 10 2 26" fill="none" stroke="#d9c49a" stroke-width="1.3"/>
-      <path d="M534 322 C548 322 554 344 540 354 C528 356 522 338 526 324 Z" fill="url(#ep-bodice)"/>
-      <path d="M544 330 q-4 8 -2 18 M536 326 q-4 10 -2 24" fill="none" stroke="#d9c49a" stroke-width="1.3"/>
-      <!-- her right forearm resting on her skirt -->
-      <path d="M542 352 C552 370 556 386 552 400 L544 400 C546 386 542 372 534 358 Z" fill="#eed7b8"/>
+  function raskolnikovBody() {
+    return `
+      <!-- one silhouette: hanging left arm, shoulders, torso, and the right arm
+           bending at the elbow to wrap around Sonya's back -->
+      <path d="M347 438
+               C333 412 333 362 347 324
+               C355 308 375 299 397 297
+               C405 300 421 300 429 297
+               C447 300 463 306 471 320
+               C481 334 491 348 503 357
+               C515 363 529 364 541 362
+               C548 362 551 370 546 373
+               C534 377 518 376 506 372
+               C494 366 484 356 476 346
+               C474 378 472 410 468 434
+               C440 442 384 442 354 436
+               C352 438 350 439 347 438 Z" fill="url(#ep-shirt)"/>
+      <!-- the arm's inner edge and fabric folds (fine lines, not outlines) -->
+      <path d="M356 328 C351 360 351 400 355 432" fill="none" stroke="#c9bda4" stroke-width="1.6"/>
+      <path d="M382 306 C384 338 380 380 384 430 M440 306 C446 340 448 380 446 430 M412 304 C412 344 414 380 412 432" fill="none" stroke="#d8ccb4" stroke-width="1.4"/>
+      <path d="M478 332 C486 344 496 354 506 360" fill="none" stroke="#d8ccb4" stroke-width="1.3"/>
+      <path d="M486 350 C490 356 494 360 500 364" fill="none" stroke="#c9bda4" stroke-width="1.2"/>
+      <!-- red sash with tassels, and the embroidered hem below it -->
+      <path d="M356 404 C388 412 432 412 470 404 L470 414 C432 422 388 422 356 414 Z" fill="#b3302a" stroke-width="1.4"/>
+      <path d="M358 409 C390 416 430 416 468 409" fill="none" stroke="#e8b34a" stroke-width="1.1" stroke-dasharray="3 4"/>
+      <path d="M364 414 C360 424 360 434 362 442 M370 415 C368 425 369 436 371 444" fill="none" stroke="#b3302a" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M357 440 l5 10 l5 -10 Z M366 442 l5 10 l5 -10 Z" fill="#b3302a" stroke-width="1.1"/>
+      ${crossStitchRow(362, 464, 426, "#b3302a")}
+      <!-- embroidered cuff on the hanging arm, and his hand at her waist -->
+      <path d="M337 424 C343 430 351 430 356 426" fill="none" stroke="#b3302a" stroke-width="2.6"/>
+      <path d="M536 362 C536 368 538 372 540 374" fill="none" stroke="#b3302a" stroke-width="2.4"/>
+      <path d="M540 361 C548 358 556 362 555 369 C554 375 546 376 542 373 Z" fill="#e2c19c" stroke-width="1.3"/>
+      <path d="M547 362 C550 365 551 368 550 372" fill="none" stroke="#b98f68" stroke-width="1"/>
+      <!-- embroidered stand collar -->
+      <path d="M396 297 C405 303 421 303 430 297 L431 305 C421 311 405 311 395 305 Z" fill="#b3302a" stroke-width="1.4"/>
+      ${crossStitchRow(400, 427, 302, "#f1d28a")}`;
+  }
 
-      <!-- neck and head resting on his shoulder -->
-      <path d="M496 306 C498 296 508 296 512 306 L510 322 L498 322 Z" fill="#eed7b8"/>
-      <g transform="rotate(-24 488 290)">
-        <ellipse cx="488" cy="288" rx="17" ry="19" fill="#dcae46"/>
-        <path d="M474 282 C480 272 494 270 502 280 M478 292 C486 286 496 288 502 296" fill="none" stroke="#c99a35" stroke-width="1.4"/>
-        <!-- cream ribbon -->
-        <path d="M486 300 l-9 6 l3 -9 Z M490 300 l9 6 l-3 -9 Z" fill="#fbf2dc" stroke="${INK}" stroke-width="1.2"/>
-        <circle cx="488" cy="300" r="2.6" fill="#fbf2dc" stroke="${INK}" stroke-width="1.2"/>
+  function sonyaHead() {
+    return `
+      <!-- head resting against his shoulder, ribbon in her hair -->
+      <g transform="rotate(-22 488 296)">
+        <ellipse cx="488" cy="294" rx="16" ry="18" fill="#dcae46"/>
+        <path d="M476 288 C482 280 494 278 501 286 M478 298 C486 293 496 294 501 300" fill="none" stroke="#b78a2e" stroke-width="1.3"/>
+        <path d="M486 306 l-8 6 l3 -9 Z M490 306 l8 6 l-3 -9 Z" fill="#fbf2dc" stroke-width="1.1"/>
+        <circle cx="488" cy="306" r="2.4" fill="#fbf2dc" stroke-width="1.1"/>
       </g>
-
-      <!-- long blonde hair falling down her back and lifting in the wind -->
+      <!-- long hair falling down her back, then lifting in the wind -->
       <g class="epilogue-hair">
-        <path d="M498 286 C512 278 530 280 546 288 C562 296 578 292 594 286 C606 282 618 284 628 292 C616 292 608 298 612 306 C622 304 634 306 642 314 C628 314 616 320 604 322 C594 324 586 330 576 336 C562 344 546 350 532 350 C516 350 506 340 502 326 C498 312 496 298 498 286 Z" fill="url(#ep-hair)"/>
-        <path d="M506 296 C522 292 538 296 552 302 C566 308 584 304 600 296" fill="none" stroke="#fbe7a6" stroke-width="2" stroke-linecap="round"/>
-        <path d="M510 314 C526 316 544 318 562 314 C578 310 594 312 610 316" fill="none" stroke="#b07c26" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M514 332 C528 336 544 334 560 328" fill="none" stroke="#fbe7a6" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M528 344 C540 344 552 340 566 334" fill="none" stroke="#b07c26" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M496 300 C506 296 518 298 528 304 C542 310 556 308 572 300 C586 294 600 294 612 300 C602 302 596 308 600 314 C612 312 624 316 632 324 C618 324 606 330 594 332 C582 334 572 342 560 348 C548 354 534 360 522 362 C512 362 506 354 504 342 C502 328 498 314 496 300 Z" fill="url(#ep-hair)"/>
+        <path d="M504 308 C516 306 530 310 544 316 C558 320 574 316 590 308" fill="none" stroke="#fbe7a6" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M508 324 C522 328 538 330 554 326 C570 322 586 322 602 326" fill="none" stroke="#b07c26" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M512 342 C524 346 538 344 552 338" fill="none" stroke="#fbe7a6" stroke-width="1.5" stroke-linecap="round"/>
       </g>
       <g class="epilogue-hair epilogue-hair--wisp">
-        <path d="M600 294 C612 288 626 288 638 280" fill="none" stroke="#e4b448" stroke-width="2" stroke-linecap="round"/>
-        <path d="M606 318 C620 320 634 318 648 310" fill="none" stroke="#d6a43c" stroke-width="1.8" stroke-linecap="round"/>
-      </g>
-    </g>`;
+        <path d="M594 304 C606 298 618 298 630 290" fill="none" stroke="#e4b448" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M600 330 C614 332 626 330 640 322" fill="none" stroke="#d6a43c" stroke-width="1.6" stroke-linecap="round"/>
+      </g>`;
   }
 
-  function raskolnikov() {
+  function raskolnikovHead() {
     return `
-    <g class="epilogue-raskolnikov">
-      <!-- loose dark trousers, seated -->
-      <path d="M330 452 C326 424 344 406 374 402 L454 402 C472 408 480 428 476 452 C440 464 366 464 330 452 Z" fill="url(#ep-trousers)"/>
-      <path d="M362 412 C366 430 362 446 356 456 M444 410 C448 428 452 444 458 456" fill="none" stroke="#2a3040" stroke-width="2"/>
-      <!-- boot -->
-      <path d="M314 456 C308 442 318 432 334 434 L348 440 L348 458 C334 462 320 462 314 456 Z" fill="#3a2a1c"/>
-      <path d="M322 442 C330 440 338 442 344 446" fill="none" stroke="#5a4430" stroke-width="1.4"/>
-
-      <!-- white kosovorotka, billowing slightly, leaning toward Sonya -->
-      <path d="M350 410 C342 378 344 342 356 318 C368 296 392 286 414 286 C440 287 462 298 470 320 C478 344 476 380 468 410 Z" fill="url(#ep-shirt)"/>
-      <path d="M380 296 C382 330 378 372 382 404 M440 298 C446 330 448 370 446 404 M410 300 C410 340 412 372 410 406" fill="none" stroke="#e3d8c2" stroke-width="2"/>
-      <path d="M362 326 C372 318 390 314 410 314 C432 314 452 318 462 326" fill="none" stroke="#e3d8c2" stroke-width="1.6"/>
-
-      <!-- red sash with tassels -->
-      <path d="M348 398 C384 408 432 408 470 398 L472 410 C432 422 384 422 346 410 Z" fill="#b3302a"/>
-      <path d="M352 404 C386 413 430 413 468 404" fill="none" stroke="#e8b34a" stroke-width="1.2" stroke-dasharray="3 4"/>
-      <path d="M356 410 C350 420 350 432 352 440 M362 412 C358 422 360 434 362 442" fill="none" stroke="#b3302a" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M347 438 l5 10 l5 -10 Z M357 440 l5 10 l5 -10 Z" fill="#b3302a" stroke="${INK}" stroke-width="1.2"/>
-
-      <!-- embroidered hem showing below the sash -->
-      <path d="M346 410 C384 422 432 422 472 410 L474 424 C432 436 384 436 344 424 Z" fill="#f8f3e6"/>
-      ${crossStitchRow(352, 466, 418, "#b3302a")}
-
-      <!-- left arm hanging at his side, embroidered cuff -->
-      <path d="M356 322 C340 344 332 376 336 404 C340 412 352 412 356 404 C356 380 362 356 374 336 Z" fill="url(#ep-shirt)"/>
-      <path d="M336 396 C342 402 350 402 356 398" fill="none" stroke="#b3302a" stroke-width="3"/>
-    </g>`;
-  }
-
-  // Drawn after Sonya so his arm wraps around her back.
-  function raskolnikovUpper() {
-    return `
-    <g class="epilogue-raskolnikov-upper">
-      <!-- right arm around Sonya's waist -->
-      <path d="M458 316 C480 328 500 348 522 380 C528 390 520 400 510 396 C494 372 476 352 450 338 Z" fill="url(#ep-shirt)"/>
-      <path d="M512 382 C518 376 528 378 530 386 C532 394 524 400 516 398 Z" fill="#e7c9a4"/>
-      <path d="M506 384 C512 390 518 394 520 398" fill="none" stroke="#b3302a" stroke-width="2.6"/>
-
-      <!-- embroidered stand collar -->
-      <path d="M390 292 C404 300 420 300 434 292 L434 300 C420 308 404 308 390 300 Z" fill="#b3302a"/>
-      ${crossStitchRow(395, 431, 297, "#f1d28a")}
-
-      <!-- neck -->
-      <path d="M402 272 C402 266 422 266 422 272 L424 294 L400 294 Z" fill="#d9b48e"/>
-      <path d="M404 286 C410 289 416 289 422 286" fill="none" stroke="#b98f68" stroke-width="1.4"/>
-
       <!-- round head tilted toward her, tousled dark hair, ears showing -->
-      <g transform="rotate(8 412 252)">
-        <ellipse cx="390" cy="256" rx="4.2" ry="6.5" fill="#e2c19c"/>
-        <ellipse cx="434" cy="256" rx="4.2" ry="6.5" fill="#e2c19c"/>
-        <path d="M391 252 C389 232 400 222 412 222 C424 222 435 232 433 252 C433 262 429 270 424 274 C420 270 418 276 412 276 C406 276 404 270 400 274 C395 270 391 262 391 252 Z" fill="url(#ep-hair-dark)"/>
-        <path d="M396 238 C402 230 414 228 424 234 M398 250 C406 244 418 244 428 250 M402 262 C408 258 416 258 422 262" fill="none" stroke="#24150c" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M410 222 C412 216 420 215 424 220 M402 225 C402 219 408 217 411 220" fill="none" stroke="#3a2416" stroke-width="2.2" stroke-linecap="round"/>
-      </g>
-    </g>`;
+      <g transform="translate(1 10) rotate(8 413 250)">
+        <ellipse cx="391" cy="256" rx="4.2" ry="6.5" fill="#e2c19c"/>
+        <ellipse cx="435" cy="256" rx="4.2" ry="6.5" fill="#e2c19c"/>
+        <path d="M391 252 C389 231 400 221 413 221 C426 221 437 231 435 252 C435 263 431 271 425 275 C421 271 419 277 413 277 C407 277 405 271 401 275 C395 271 391 263 391 252 Z" fill="url(#ep-hair-dark)"/>
+        <path d="M397 237 C403 229 415 227 425 233 M399 250 C407 244 419 244 429 250 M403 263 C409 259 417 259 423 263" fill="none" stroke="#24150c" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M410 221 C412 215 420 214 424 219 M402 224 C402 218 408 216 411 219" fill="none" stroke="#3a2416" stroke-width="2.2" stroke-linecap="round"/>
+      </g>`;
   }
 
   // Thin golden highlights along the edges facing the sun (backlighting).
   function rimLights() {
     return `
-    <g fill="none" stroke="#ffe9a8" stroke-width="2.6" stroke-linecap="round" opacity="0.95">
-      <path d="M392 218 C402 212 422 210 434 222"/>
-      <path d="M360 314 C372 296 392 288 412 288"/>
-      <path d="M440 290 C456 296 466 306 470 320"/>
-      <path d="M476 274 C484 266 498 266 504 274"/>
-      <path d="M494 316 C502 312 520 312 530 318"/>
-      <path d="M500 388 C520 386 540 390 556 398"/>
-      <path d="M548 290 C566 296 584 292 600 286" stroke-width="2"/>
+    <g fill="none" stroke="#ffe9a8" stroke-width="2.4" stroke-linecap="round" opacity="0.95">
+      <path d="M395 230 C405 224 425 223 436 235"/>
+      <path d="M356 312 C370 301 386 298 398 298"/>
+      <path d="M430 298 C448 301 462 308 470 320"/>
+      <path d="M480 286 C486 278 498 278 504 286"/>
+      <path d="M528 319 C536 316 546 316 552 322"/>
+      <path d="M506 398 C526 396 552 404 566 414"/>
+      <path d="M530 304 C548 310 566 306 586 298" stroke-width="1.8"/>
     </g>`;
   }
 
@@ -391,10 +405,12 @@
   ${buildGrass(random, { count: 110, minHeight: 16, maxHeight: 40, yJitter: 26, yOffset: -6, width: 2.2, fills: ["#5f9f45", "#79b856", "#97ca66", "#b6d978"] })}
 
   <!-- the two of them, haloed by the low sun -->
-  <g filter="url(#ep-halo)" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-    ${raskolnikov()}
-    ${sonya()}
-    ${raskolnikovUpper()}
+  <g filter="url(#ep-halo)" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    ${raskolnikovLower()}
+    ${sonyaBody()}
+    ${raskolnikovBody()}
+    ${sonyaHead()}
+    ${raskolnikovHead()}
   </g>
   ${rimLights()}
 
