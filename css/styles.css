@@ -6981,3 +6981,15 @@ body {
   from { transform: rotate(-20deg); }
   to { transform: rotate(20deg); }
 }
+
+/* Sonya's hair now hangs down her back: only a very slight sway */
+.epilogue-hair--fall {
+  transform-box: view-box;
+  transform-origin: 494px 300px;
+  animation: epilogue-hair-fall 5s ease-in-out infinite alternate;
+}
+
+@keyframes epilogue-hair-fall {
+  from { transform: rotate(-0.8deg); }
+  to { transform: rotate(1deg); }
+}

@@ -437,15 +437,20 @@
   }
 
   // Fine strands interpolated between the mass's two edges.
-  function hairFlow(random, upper, lower, { count, tipJitter, waveJitter, light, dark, mid }) {
+  function hairFlow(random, upper, lower, { count, tipJitter, waveJitter, light, dark, mid, vertical = false }) {
     const strands = [];
     for (let i = 0; i < count; i += 1) {
       const f = Math.min(1, Math.max(0, (i + random() * 0.8) / count));
       const pts = upper.map((p, k) => [lerp(p[0], lower[k][0], f), lerp(p[1], lower[k][1], f)]);
       pts[1][1] += (random() - 0.5) * waveJitter;
       pts[2][1] += (random() - 0.5) * waveJitter;
-      pts[3][0] += (random() - 0.6) * tipJitter;
-      pts[3][1] += (random() - 0.5) * tipJitter * 0.35;
+      if (vertical) {
+        pts[3][1] += (random() - 0.6) * tipJitter;
+        pts[3][0] += (random() - 0.5) * tipJitter * 0.25;
+      } else {
+        pts[3][0] += (random() - 0.6) * tipJitter;
+        pts[3][1] += (random() - 0.5) * tipJitter * 0.35;
+      }
       const tone = f < 0.3 ? light : f > 0.7 ? dark : mid;
       const color = tone[Math.floor(random() * tone.length)];
       strands.push(`<path d="M${fmt(pts[0][0])} ${fmt(pts[0][1])} C${fmt(pts[1][0])} ${fmt(pts[1][1])} ${fmt(pts[2][0])} ${fmt(pts[2][1])} ${fmt(pts[3][0])} ${fmt(pts[3][1])}" stroke="${color}" stroke-width="${(0.45 + random() * 0.8).toFixed(2)}"/>`);
@@ -453,58 +458,51 @@
     return strands.join("");
   }
 
+  const HAIR_LIGHT = ["#f6dc8a", "#fbe7a6", "#f0ce6c", "#eec65e"];
+  const HAIR_MID = ["#e4b448", "#dcaa42", "#e8bf58", "#d9a640"];
+  const HAIR_DARK = ["#c8902e", "#b07c26", "#bf8a2c", "#a87224"];
+
+  // Long blonde hair lying flat down her back, ending just above her sash.
+  // Drawn before his arm, so his arm wraps around her over the hair.
+  function sonyaHairFall() {
+    const random = createRandom(58);
+    const left = [[478, 302], [476, 326], [482, 354], [489, 384]];
+    const right = [[507, 300], [518, 324], [526, 352], [531, 380]];
+    return `
+      <g class="epilogue-hair epilogue-hair--fall" fill="none" stroke-linecap="round" stroke="none">
+        <path d="M478 302 C476 326 482 354 489 384 C496 388 504 386 510 389 C518 385 526 386 531 380 C526 352 518 324 507 300 C498 296 486 296 478 302 Z" fill="url(#ep-hair-fall)" stroke="${INK}" stroke-width="1.6"/>
+        ${hairFlow(random, left, right, { count: 150, tipJitter: 9, waveJitter: 3, light: HAIR_LIGHT, mid: HAIR_MID, dark: HAIR_DARK, vertical: true })}
+        <path d="M486 306 C484 330 488 356 494 380 M500 304 C504 330 506 356 508 384" fill="none" stroke="#fbe7a6" stroke-width="1.4" opacity="0.8"/>
+        <path d="M494 308 C494 334 498 358 502 386 M514 312 C518 336 520 360 522 382" fill="none" stroke="#b07c26" stroke-width="1" opacity="0.7"/>
+      </g>`;
+  }
+
+  // Her head resting against his shoulder, hair combed down toward the
+  // back, and the small blue bow on top of the hair.
   function sonyaHead() {
     const random = createRandom(77);
     const head = { x: 488, y: 294 };
     const capStrands = [];
     const capTones = ["#c8902e", "#d9a640", "#e4b448", "#b07c26", "#f0ce6c", "#e8bf58"];
-    for (let i = 0; i < 44; i += 1) {
-      const t = i / 43;
-      const sx = head.x - 14 + t * 28;
-      capStrands.push(`<path d="M${fmt(head.x - 5 + t * 8)} ${fmt(head.y - 17)} Q${fmt(sx + 2)} ${fmt(head.y - 6)} ${fmt(sx + 7)} ${fmt(head.y + 13 + random() * 4)}" stroke="${capTones[i % capTones.length]}" stroke-width="${(0.5 + random() * 0.7).toFixed(2)}"/>`);
+    for (let i = 0; i < 48; i += 1) {
+      const t = i / 47;
+      const sx = head.x - 15 + t * 30;
+      capStrands.push(`<path d="M${fmt(head.x - 4 + t * 8)} ${fmt(head.y - 18)} Q${fmt(sx + 1)} ${fmt(head.y - 4)} ${fmt(sx + 4)} ${fmt(head.y + 16 + random() * 3)}" stroke="${capTones[i % capTones.length]}" stroke-width="${(0.45 + random() * 0.6).toFixed(2)}"/>`);
     }
-
-    const light = ["#f6dc8a", "#fbe7a6", "#f0ce6c", "#eec65e"];
-    const mid = ["#e4b448", "#dcaa42", "#e8bf58", "#d9a640"];
-    const dark = ["#c8902e", "#b07c26", "#bf8a2c", "#a87224"];
-
-    // hair falling down her back
-    const fallUpper = [[497, 302], [500, 318], [504, 336], [507, 360]];
-    const fallLower = [[506, 300], [514, 316], [522, 334], [528, 356]];
-    // hair streaming out in the wind
-    const windUpper = [[495, 284], [530, 272], [572, 284], [640, 266]];
-    const windLower = [[500, 309], [532, 318], [578, 306], [626, 296]];
-
     return `
-      <!-- her head, covered in hair, resting against his shoulder -->
       <g transform="rotate(-22 488 296)">
         <ellipse cx="488" cy="294" rx="16" ry="18" fill="url(#ep-hair)"/>
         <clipPath id="ep-her-head-clip"><ellipse cx="488" cy="294" rx="16" ry="18"/></clipPath>
         <g clip-path="url(#ep-her-head-clip)" fill="none" stroke-linecap="round" stroke="none">${capStrands.join("")}</g>
-        <path d="M480 280 C484 277 490 276 494 278" fill="none" stroke="#fbe7a6" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M480 279 C484 276 490 275 494 277" fill="none" stroke="#fbe7a6" stroke-width="1.6" stroke-linecap="round"/>
       </g>
-
-      <!-- hair falling down her back -->
-      <g class="epilogue-hair epilogue-hair--fall" fill="none" stroke-linecap="round" stroke="none">
-        ${hairMass(fallUpper, fallLower, "url(#ep-hair)")}
-        ${hairFlow(random, fallUpper, fallLower, { count: 60, tipJitter: 10, waveJitter: 4, light, mid, dark })}
-      </g>
-
-      <!-- hair streaming out in the wind: soft mass, then fine strands and wisps -->
-      <g class="epilogue-hair" fill="none" stroke-linecap="round" stroke="none">
-        ${hairMass([windUpper[0], windUpper[1], windUpper[2], [600, 276]], [windLower[0], windLower[1], windLower[2], [596, 302]], "url(#ep-hair)")}
-        ${hairFlow(random, windUpper, windLower, { count: 120, tipJitter: 44, waveJitter: 8, light, mid, dark })}
-      </g>
-      <g class="epilogue-hair epilogue-hair--wisp" fill="none" stroke-linecap="round" stroke="none">
-        ${hairFlow(random, [[560, 280], [590, 274], [620, 272], [664, 258]], [[566, 300], [596, 300], [626, 296], [660, 292]], { count: 24, tipJitter: 30, waveJitter: 10, light, mid, dark })}
-      </g>
-
-      <!-- small pale-blue bow where her hair is gathered, on top of the hair -->
-      <g transform="rotate(-22 499 299)" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round">
-        <path d="M499 299 C493 293 487 295 489 300 C490 304 495 303 499 301 Z" fill="#b4d1ec"/>
-        <path d="M499 299 C505 293 511 296 509 301 C507 305 502 303 499 301 Z" fill="#9cc0e2"/>
-        <path d="M498 301 L495 309 L498 308 L499 302 Z M500 301 L503 309 L500 308 Z" fill="#9cc0e2"/>
-        <circle cx="499" cy="300" r="1.9" fill="#9cc0e2"/>
+      <!-- small pale-blue bow on top of the hair at the back of her head -->
+      <g transform="rotate(-14 494 300)" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round">
+        <path d="M494 300 C487 293 480 296 482 302 C484 307 490 305 494 302 Z" fill="#b4d1ec"/>
+        <path d="M494 300 C501 293 508 296 506 302 C504 307 498 305 494 302 Z" fill="#9cc0e2"/>
+        <path d="M486 297 C488 299 490 300 492 300 M502 297 C500 299 498 300 496 300" fill="none" stroke="#7ea6cf" stroke-width="0.8"/>
+        <path d="M493 302 L489 311 L492 310 L494 303 Z M495 302 L499 311 L496 310 Z" fill="#9cc0e2"/>
+        <circle cx="494" cy="301" r="2" fill="#9cc0e2"/>
       </g>`;
   }
 
@@ -619,6 +617,11 @@
       <stop offset="0.45" stop-color="#e4b448"/>
       <stop offset="1" stop-color="#f3d27a"/>
     </linearGradient>
+    <linearGradient id="ep-hair-fall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8bf58"/>
+      <stop offset="0.6" stop-color="#d9a640"/>
+      <stop offset="1" stop-color="#c08a30"/>
+    </linearGradient>
     <radialGradient id="ep-hair-dark" cx="0.5" cy="0.2" r="0.8">
       <stop offset="0" stop-color="#6a4530"/>
       <stop offset="1" stop-color="#3a2416"/>
@@ -719,6 +722,7 @@
   <g filter="url(#ep-halo)" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
     ${raskolnikovLower()}
     ${sonyaBody()}
+    ${sonyaHairFall()}
     ${raskolnikovBody()}
     ${sonyaHead()}
     ${raskolnikovHead()}
