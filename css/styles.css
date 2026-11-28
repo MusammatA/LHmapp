@@ -6605,7 +6605,7 @@ body {
 /* Painting motion: breathing rays, swaying grass, blowing hair, light motes */
 .epilogue-rays {
   transform-box: view-box;
-  transform-origin: 452px 352px;
+  transform-origin: 468px 300px;
   animation: epilogue-rays 14s ease-in-out infinite alternate;
 }
 
@@ -6639,7 +6639,7 @@ body {
 
 .epilogue-hair {
   transform-box: view-box;
-  transform-origin: 482px 306px;
+  transform-origin: 500px 290px;
   animation: epilogue-hair 2.4s ease-in-out infinite alternate;
 }
 
