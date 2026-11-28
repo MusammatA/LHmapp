@@ -1460,6 +1460,35 @@
     }
 
     // Show the "Scroll for more" hint while the reading box has text below.
+    // Fit the quote/analysis box into the space left in the text column, so it
+    // becomes its own scroll area instead of being clipped. This is measured
+    // in JS because browsers wrap <details> content in an internal box that
+    // breaks CSS height chains.
+    function fitReadingBox() {
+      const box = elements.storyReadingBoxElement;
+      const column = elements.storyBodyElement;
+      const details = elements.storyDetailsElement;
+
+      if (!box || !column) {
+        return;
+      }
+
+      box.style.maxHeight = "";
+
+      if (!details || !details.open || globalScope.innerWidth <= 720) {
+        return;
+      }
+
+      const columnRect = column.getBoundingClientRect();
+      const boxRect = box.getBoundingClientRect();
+      const columnStyle = globalScope.getComputedStyle(column);
+      const bottomPadding = parseFloat(columnStyle.paddingBottom) || 0;
+      const columnBorder = parseFloat(columnStyle.borderBottomWidth) || 0;
+      const available = columnRect.bottom - columnBorder - bottomPadding - boxRect.top - 4;
+
+      box.style.maxHeight = `${Math.max(180, Math.floor(available))}px`;
+    }
+
     function updateReadingMoreHint() {
       const box = elements.storyReadingBoxElement;
       const body = elements.storyDetailsBodyElement;
@@ -1468,8 +1497,14 @@
         return;
       }
 
+
       const hasMore = box.scrollHeight - box.clientHeight - box.scrollTop > 8;
       body.classList.toggle("has-more", Boolean(elements.storyDetailsElement?.open) && hasMore);
+    }
+
+    function refreshReadingBox() {
+      fitReadingBox();
+      updateReadingMoreHint();
     }
 
     // Reset every internal scroll region when a slide changes so later slides
@@ -1503,6 +1538,7 @@
       updateTimeline(event);
       renderMedia(event);
       resetStoryScrollPositions();
+      globalScope.requestAnimationFrame(refreshReadingBox);
 
       if (syncMapState) {
         syncMapStoryState({
@@ -1774,11 +1810,11 @@
 
       if (elements.storyDetailsElement) {
         elements.storyDetailsElement.addEventListener("toggle", () => {
-          globalScope.requestAnimationFrame(updateReadingMoreHint);
+          globalScope.requestAnimationFrame(refreshReadingBox);
         });
       }
 
-      globalScope.addEventListener("resize", updateReadingMoreHint);
+      globalScope.addEventListener("resize", refreshReadingBox);
 
       elements.storyExitButton.addEventListener("click", returnToMap);
       elements.storyNextButton.addEventListener("click", handleNext);

@@ -4626,3 +4626,13 @@ body {
   border-color: #2a1c12;
   box-shadow: 0 0 0 3px rgba(42, 28, 18, 0.2);
 }
+
+/* Photos fill the frame again (whole photo visible, nothing cropped).
+   A light old-print finish keeps small source images from looking smeared. */
+.map-page .story-mode .story-panel__media-asset {
+  object-fit: contain;
+}
+
+.map-page .story-mode img.story-panel__media-asset {
+  filter: sepia(0.18) contrast(1.06) saturate(0.92);
+}
