@@ -5,6 +5,8 @@
   const TILE_LAYER_ATTRIBUTION = "&copy; OpenStreetMap contributors";
   const STORY_MARKER_FOCUS_ZOOM = 15;
   const COMPACT_LABEL_MAX_ZOOM = 15;
+  // Zoomed out this far, all St. Petersburg dots overlap; hide their labels.
+  const HIDE_STORY_LABELS_BELOW_ZOOM = 10;
   const GLOBAL_MAP_MAX_ZOOM = 3;
   const STORY_MARKER_OPEN_DELAY_MS = 420;
   const STORY_MARKER_PULSE_MS = 1650;
@@ -790,7 +792,28 @@
         return;
       }
 
-      this.mapElement.classList.toggle("is-labels-compact", this.map.getZoom() < COMPACT_LABEL_MAX_ZOOM);
+      const zoom = this.map.getZoom();
+      const isCompact = zoom < COMPACT_LABEL_MAX_ZOOM;
+      const isHidden = zoom < HIDE_STORY_LABELS_BELOW_ZOOM;
+      const changed = isCompact !== this.labelsCompact || isHidden !== this.labelsHidden;
+
+      this.labelsCompact = isCompact;
+      this.labelsHidden = isHidden;
+      this.mapElement.classList.toggle("is-labels-compact", isCompact);
+      this.mapElement.classList.toggle("is-labels-hidden", isHidden);
+
+      // Labels change size when they switch between number-only and full
+      // names. Leaflet positions a label using its size, so re-place every
+      // label after the switch; otherwise left/top labels drift far away.
+      if (changed) {
+        this.markers.forEach((marker) => {
+          const tooltip = marker.getTooltip();
+
+          if (tooltip && marker.isTooltipOpen()) {
+            tooltip.update();
+          }
+        });
+      }
     }
 
     // The traveler gets its own layer above the place labels (Leaflet's

@@ -5688,3 +5688,9 @@ body {
   max-width: none;
   white-space: nowrap;
 }
+
+/* World view: St. Petersburg labels would all sit on one spot, so hide them */
+.map-canvas.is-labels-hidden .leaflet-tooltip.location-label--story {
+  visibility: hidden;
+  pointer-events: none;
+}
