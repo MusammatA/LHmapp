@@ -8,7 +8,7 @@
     content="An interactive map and narrative slideshow tracing Raskolnikov's psychology through Crime and Punishment."
   >
   <title>Through the Mind of Raskolnikov</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261128f">
+  <link rel="stylesheet" href="css/styles.css?v=20261128g">
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -112,6 +112,7 @@
           <ul class="info-drawer__list">
             <li>Click <strong>Start</strong> to enter the narrative slideshow from the beginning, or click any numbered map marker to jump directly to that scene. If you leave partway, the button changes to <strong>Continue</strong> so you can pick up where you stopped.</li>
             <li>When the map is zoomed out, labels show only their number; hover over one (or zoom in) to see the place name.</li>
+            <li>The little figure in the top hat and trench coat marks where you are in the story. The <strong>Quest Log</strong> (top right) tracks how many of the 13 points you have discovered and which of the 5 phases you have unlocked; a pop-up appears each time you unlock a new phase.</li>
             <li>Click <strong>Zoom Out</strong> to reveal all mapped locations, including the Columbia Literature Humanities pin.</li>
             <li>Use the top tabs to switch between <strong>Map</strong>, <strong>Abstract Map</strong>, <strong>User Guide</strong>, <strong>Works Cited</strong>, <strong>About Developer</strong>, and <strong>Settings</strong>.</li>
             <li>The <strong>Abstract Map</strong> shows the same events as a horizontal psychological timeline; click any node to open that story moment.</li>
@@ -252,6 +253,28 @@
       </div>
     </section>
 
+    <aside class="quest-log" data-quest-log aria-label="Quest log">
+      <p class="quest-log__title">Quest Log</p>
+      <span class="quest-log__gems" aria-hidden="true">
+        <span class="quest-log__gem phase-isolation" data-quest-gem="isolation" title="Isolation"></span>
+        <span class="quest-log__gem phase-conflict" data-quest-gem="conflict" title="Conflict"></span>
+        <span class="quest-log__gem phase-rupture" data-quest-gem="rupture" title="Rupture"></span>
+        <span class="quest-log__gem phase-separation" data-quest-gem="separation" title="Separation"></span>
+        <span class="quest-log__gem phase-confession" data-quest-gem="confession" title="Confession"></span>
+      </span>
+      <p class="quest-log__count" data-quest-count>0 of 13 points discovered</p>
+      <span class="quest-log__bar" aria-hidden="true"><span class="quest-log__fill" data-quest-fill></span></span>
+      <p class="quest-log__next" data-quest-next>Next: Raskolnikov’s Tenement</p>
+    </aside>
+
+    <div class="achievement-toast" data-achievement role="status" aria-live="polite" hidden>
+      <span class="achievement-toast__gem" data-achievement-gem aria-hidden="true"></span>
+      <span class="achievement-toast__copy">
+        <strong class="achievement-toast__title" data-achievement-title>Phase Unlocked</strong>
+        <span class="achievement-toast__text" data-achievement-text></span>
+      </span>
+    </div>
+
     <section class="welcome-tip" data-welcome-tip hidden role="dialog" aria-modal="false" aria-labelledby="welcome-tip-title">
       <h2 class="welcome-tip__title" id="welcome-tip-title">How to explore</h2>
       <ol class="welcome-tip__list">
@@ -387,6 +410,12 @@
           </div>
         </div>
 
+        <div class="story-street" aria-hidden="true">
+          <div class="story-street__walker" data-story-walker>
+            <div class="story-street__facing" data-story-walker-facing></div>
+          </div>
+        </div>
+
         <div class="story-panel__controls">
           <button class="story-button story-button--ghost" type="button" data-story-back>
             Back
@@ -419,8 +448,9 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
   ></script>
-  <script defer src="js/data.js?v=20261128f"></script>
-  <script defer src="js/map.js?v=20261128f"></script>
-  <script defer src="js/app.js?v=20261128f"></script>
+  <script defer src="js/data.js?v=20261128g"></script>
+  <script defer src="js/figure.js?v=20261128g"></script>
+  <script defer src="js/map.js?v=20261128g"></script>
+  <script defer src="js/app.js?v=20261128g"></script>
 </body>
 </html>

@@ -14,6 +14,157 @@
   const MAP_AMBIENT_SOUND_PATH = "Wind Sound SOUND EFFECT - No Copyright[Download Free].mp3";
   const AMBIENT_AUDIO_SESSION_KEY = "geography-of-guilt.ambient-muted.v2";
   const STORY_PROGRESS_KEY = "geography-of-guilt.story-progress.v1";
+  const QUEST_DISCOVERED_KEY = "geography-of-guilt.discovered.v1";
+  const QUEST_PHASE_LABELS = Object.freeze({
+    isolation: "Isolation",
+    conflict: "Conflict",
+    rupture: "Rupture",
+    separation: "Separation",
+    confession: "Confession"
+  });
+
+  function toRomanNumeral(value) {
+    const numerals = [
+      [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]
+    ];
+    let remaining = value;
+    let result = "";
+
+    numerals.forEach(([amount, symbol]) => {
+      while (remaining >= amount) {
+        result += symbol;
+        remaining -= amount;
+      }
+    });
+
+    return result;
+  }
+
+  function readDiscoveredSlides() {
+    try {
+      const parsed = JSON.parse(globalScope.localStorage.getItem(QUEST_DISCOVERED_KEY) || "[]");
+      return new Set(
+        Array.isArray(parsed)
+          ? parsed.filter((value) => Number.isInteger(value) && value >= 0 && value < STORY_EVENTS.length)
+          : []
+      );
+    } catch (error) {
+      return new Set();
+    }
+  }
+
+  // Game layer: remembers which points have been discovered, lights phase
+  // gems in the Quest Log, and shows achievement pop-ups.
+  function createQuestController() {
+    const discovered = readDiscoveredSlides();
+    const countElement = document.querySelector("[data-quest-count]");
+    const fillElement = document.querySelector("[data-quest-fill]");
+    const nextElement = document.querySelector("[data-quest-next]");
+    const gemElements = Array.from(document.querySelectorAll("[data-quest-gem]"));
+    const toastElement = document.querySelector("[data-achievement]");
+    const toastGemElement = document.querySelector("[data-achievement-gem]");
+    const toastTitleElement = document.querySelector("[data-achievement-title]");
+    const toastTextElement = document.querySelector("[data-achievement-text]");
+    const toastQueue = [];
+    let isToastShowing = false;
+
+    function save() {
+      try {
+        globalScope.localStorage.setItem(QUEST_DISCOVERED_KEY, JSON.stringify(Array.from(discovered)));
+      } catch (error) {
+        // Progress still works for this visit without storage.
+      }
+    }
+
+    function discoveredPhases() {
+      return new Set(Array.from(discovered).map((index) => STORY_EVENTS[index].psychologyPhase));
+    }
+
+    function render() {
+      const total = STORY_EVENTS.length;
+      const phases = discoveredPhases();
+
+      if (countElement) {
+        countElement.textContent = `${discovered.size} of ${total} points discovered`;
+      }
+
+      if (fillElement) {
+        fillElement.style.width = `${(discovered.size / total) * 100}%`;
+      }
+
+      gemElements.forEach((gem) => {
+        gem.classList.toggle("is-lit", phases.has(gem.dataset.questGem));
+      });
+
+      if (nextElement) {
+        const nextIndex = STORY_EVENTS.findIndex((storyEvent, index) => !discovered.has(index));
+        nextElement.textContent = nextIndex === -1
+          ? "Quest complete ✦"
+          : `Next: ${nextIndex + 1}. ${STORY_EVENTS[nextIndex].locationName}`;
+      }
+    }
+
+    function showNextToast() {
+      if (isToastShowing || !toastQueue.length || !toastElement) {
+        return;
+      }
+
+      const toast = toastQueue.shift();
+      isToastShowing = true;
+      toastTitleElement.textContent = toast.title;
+      toastTextElement.textContent = toast.text;
+      toastGemElement.className = `achievement-toast__gem phase-${toast.phase}`;
+      toastElement.hidden = false;
+      globalScope.requestAnimationFrame(() => toastElement.classList.add("is-visible"));
+
+      globalScope.setTimeout(() => {
+        toastElement.classList.remove("is-visible");
+        globalScope.setTimeout(() => {
+          toastElement.hidden = true;
+          isToastShowing = false;
+          showNextToast();
+        }, 350);
+      }, 3200);
+    }
+
+    function queueToast(toast) {
+      toastQueue.push(toast);
+      showNextToast();
+    }
+
+    function discover(index) {
+      if (!Number.isInteger(index) || discovered.has(index)) {
+        return;
+      }
+
+      const phase = STORY_EVENTS[index].psychologyPhase;
+      const isNewPhase = !discoveredPhases().has(phase);
+
+      discovered.add(index);
+      save();
+      render();
+
+      if (isNewPhase) {
+        queueToast({
+          title: "Phase Unlocked",
+          text: `${QUEST_PHASE_LABELS[phase] || phase} · ${STORY_EVENTS[index].locationName}`,
+          phase
+        });
+      }
+
+      if (discovered.size === STORY_EVENTS.length) {
+        queueToast({
+          title: "Quest Complete",
+          text: "All 13 points of Raskolnikov’s journey discovered",
+          phase: "confession"
+        });
+      }
+    }
+
+    render();
+
+    return Object.freeze({ discover });
+  }
   const STORY_AUDIO_VOLUME_SESSION_KEY = "geography-of-guilt.story-volume.v2";
   const STORY_ENTRY_MODE = Object.freeze({
     guided: "guided",
@@ -1117,6 +1268,7 @@
     auxiliaryControllers = {}
   ) {
     const abstractMapController = auxiliaryControllers.abstractMapController || null;
+    const questController = auxiliaryControllers.questController || null;
     const state = {
       currentIndex: 0,
       isBusy: false,
@@ -1128,6 +1280,54 @@
       keepNotesOpen: false,
       jumpButtons: []
     };
+
+    // The little figure on the story "street": stands and smokes, and walks
+    // left to right while the reader is about to press Next.
+    const walkerElement = document.querySelector("[data-story-walker]");
+    const walkerFacingElement = document.querySelector("[data-story-walker-facing]");
+
+    if (walkerFacingElement && globalScope.MysteriousFigure) {
+      walkerFacingElement.innerHTML = globalScope.MysteriousFigure.createFigureSvg({
+        className: "mystery-figure--street"
+      });
+    }
+
+    function startStreetWalk() {
+      if (!walkerElement) {
+        return;
+      }
+
+      walkerElement.classList.remove("is-returning");
+      walkerElement.classList.add("is-walking");
+    }
+
+    function returnStreetWalker() {
+      if (!walkerElement || !walkerElement.classList.contains("is-walking")) {
+        return;
+      }
+
+      walkerElement.classList.remove("is-walking");
+      walkerElement.classList.add("is-returning");
+    }
+
+    function resetStreetWalker() {
+      if (!walkerElement) {
+        return;
+      }
+
+      walkerElement.classList.add("is-resetting");
+      walkerElement.classList.remove("is-walking", "is-returning");
+      void walkerElement.offsetWidth;
+      walkerElement.classList.remove("is-resetting");
+    }
+
+    if (walkerElement) {
+      walkerElement.addEventListener("transitionend", (transitionEvent) => {
+        if (transitionEvent.propertyName === "left" && walkerElement.classList.contains("is-returning")) {
+          walkerElement.classList.remove("is-returning");
+        }
+      });
+    }
 
     // Remember the last slide read so the Start button can offer "Continue".
     function readSavedProgress() {
@@ -1603,7 +1803,8 @@
       const event = getCurrentEvent();
 
       applyStoryMood(event);
-      elements.storyCountElement.textContent = `${state.currentIndex + 1} / ${STORY_EVENTS.length}`;
+      elements.storyCountElement.textContent =
+        `Chapter ${toRomanNumeral(state.currentIndex + 1)} · ${state.currentIndex + 1} / ${STORY_EVENTS.length}`;
       elements.storyPhaseElement.textContent = `Phase: ${getPsychologyPhaseLabel(event)}`;
       elements.storyDayRangeElement.textContent = event.dayRange;
       elements.storyLocationElement.textContent = event.locationName;
@@ -1617,7 +1818,13 @@
 
       if (elements.pageElement.classList.contains("is-story-mode")) {
         saveProgress(state.currentIndex);
+
+        if (questController) {
+          questController.discover(state.currentIndex);
+        }
       }
+
+      resetStreetWalker();
 
       if (syncMapState) {
         syncMapStoryState({
@@ -1889,6 +2096,13 @@
       }
 
       buildJumpBar();
+
+      ["mouseenter", "focus", "touchstart"].forEach((eventName) => {
+        elements.storyNextButton.addEventListener(eventName, startStreetWalk, { passive: true });
+      });
+      ["mouseleave", "blur"].forEach((eventName) => {
+        elements.storyNextButton.addEventListener(eventName, returnStreetWalker);
+      });
 
       if (elements.storyDetailsElement) {
         elements.storyDetailsElement.addEventListener("toggle", () => {
@@ -2282,17 +2496,23 @@
         savedIndex = 0;
       }
 
+      const discovered = readDiscoveredSlides();
+
+      if (savedIndex > 0) {
+        discovered.add(savedIndex);
+      }
+
       const reachedPhases = new Set(
-        STORY_EVENTS.slice(0, savedIndex + 1).map((storyEvent) => storyEvent.psychologyPhase)
+        Array.from(discovered).map((index) => STORY_EVENTS[index].psychologyPhase)
       );
 
       gemElements.forEach((gem) => {
-        gem.classList.toggle("is-lit", savedIndex > 0 && reachedPhases.has(gem.dataset.gemPhase));
+        gem.classList.toggle("is-lit", reachedPhases.has(gem.dataset.gemPhase));
       });
 
       if (progressElement) {
-        progressElement.textContent = savedIndex > 0
-          ? `Chapter progress: ${savedIndex + 1} of ${STORY_EVENTS.length} points read`
+        progressElement.textContent = discovered.size > 0
+          ? `${discovered.size} of ${STORY_EVENTS.length} points discovered · ${reachedPhases.size} of 5 phases unlocked`
           : "Journey not yet begun";
       }
     })();
@@ -2504,6 +2724,7 @@
     const ambientAudioController = createAmbientAudioController(elements);
     const chapterCardController = createChapterCardController(elements);
     const abstractMapController = createAbstractMapController(elements);
+    const questController = createQuestController();
     createThemeController(elements);
     const topTabController = createTopTabController(elements, mapController, abstractMapController);
     const storyController = createStoryController(
@@ -2512,9 +2733,24 @@
       ambientAudioController,
       chapterCardController,
       {
-        abstractMapController
+        abstractMapController,
+        questController
       }
     );
+
+    // Stand the traveler beside the reader's current point (or point 1).
+    (function placeInitialTraveler() {
+      let savedIndex = 0;
+
+      try {
+        const value = Number(globalScope.localStorage.getItem(STORY_PROGRESS_KEY));
+        savedIndex = Number.isInteger(value) && value > 0 && value < STORY_EVENTS.length ? value : 0;
+      } catch (error) {
+        savedIndex = 0;
+      }
+
+      mapController.placeTraveler(savedIndex + 1, { walk: false });
+    })();
     abstractMapController.setStoryOpenHandler((startIndex) => {
       ambientAudioController.armFromInteraction();
       topTabController.showMap();

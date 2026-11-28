@@ -5131,3 +5131,439 @@ body {
 .intro-cover {
   width: min(720px, calc(100vw - 32px));
 }
+
+/* ================================================================== */
+/* Mysterious figure (trench coat + top hat) and its animations        */
+/* ================================================================== */
+.mystery-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mystery-figure__shadow {
+  fill: rgba(0, 0, 0, 0.22);
+}
+
+.mystery-figure__arm,
+.mystery-figure__leg,
+.mystery-figure__body,
+.mystery-figure__wisp,
+.mystery-figure__puff {
+  transform-box: view-box;
+}
+
+/* Smoking: raise the cigarette to the mouth every few seconds */
+.mystery-figure__arm {
+  transform-origin: 40px 44px;
+  animation: figure-smoke-arm 6s ease-in-out infinite;
+}
+
+.mystery-figure__ember {
+  animation: figure-ember 6s ease-in-out infinite;
+}
+
+@keyframes figure-smoke-arm {
+  0%, 22% { transform: rotate(0deg); }
+  32%, 44% { transform: rotate(130deg); }
+  54%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes figure-ember {
+  0%, 30% { fill: #ff7a2a; filter: none; }
+  36%, 44% { fill: #ffd04a; filter: drop-shadow(0 0 2px #ff9a2a); }
+  50%, 100% { fill: #ff7a2a; filter: none; }
+}
+
+/* Thin smoke curling up from the cigarette tip */
+.mystery-figure__wisp {
+  fill: rgba(200, 200, 205, 0.75);
+  opacity: 0;
+  animation: figure-wisp 3s ease-out infinite;
+}
+
+.mystery-figure__wisp--1 { transform-origin: 50.5px 55px; }
+.mystery-figure__wisp--2 { transform-origin: 50.5px 55px; animation-delay: 1s; }
+.mystery-figure__wisp--3 { transform-origin: 50.5px 55px; animation-delay: 2s; }
+
+@keyframes figure-wisp {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(4px, -22px) scale(2.2); }
+}
+
+/* Exhaled cloud from under the brim, right after each drag */
+.mystery-figure__puff {
+  fill: rgba(215, 215, 220, 0.85);
+  opacity: 0;
+  transform-origin: 30px 38px;
+  animation: figure-puff 6s ease-out infinite;
+}
+
+.mystery-figure__puff--2 { animation-delay: 0.25s; }
+.mystery-figure__puff--3 { animation-delay: 0.5s; }
+
+@keyframes figure-puff {
+  0%, 54% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  60% { opacity: 0.9; transform: translate(-2px, -2px) scale(1); }
+  85% { opacity: 0; transform: translate(-9px, -18px) scale(2.6); }
+  100% { opacity: 0; transform: translate(-9px, -18px) scale(2.6); }
+}
+
+/* Walking: swing the legs and bob the body */
+.mystery-figure__leg--left { transform-origin: 25.5px 80px; }
+.mystery-figure__leg--right { transform-origin: 34.5px 80px; }
+
+.is-walking .mystery-figure__leg--left,
+.is-returning .mystery-figure__leg--left {
+  animation: figure-leg-swing 0.5s ease-in-out infinite alternate;
+}
+
+.is-walking .mystery-figure__leg--right,
+.is-returning .mystery-figure__leg--right {
+  animation: figure-leg-swing 0.5s ease-in-out infinite alternate-reverse;
+}
+
+.is-walking .mystery-figure__body,
+.is-returning .mystery-figure__body {
+  animation: figure-bob 0.25s ease-in-out infinite alternate;
+}
+
+@keyframes figure-leg-swing {
+  from { transform: rotate(-20deg); }
+  to { transform: rotate(20deg); }
+}
+
+@keyframes figure-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.6px); }
+}
+
+/* On the map: stands beside the current story dot */
+.map-traveler {
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
+}
+
+.map-traveler.is-walking {
+  transition: transform 1.2s ease-in-out;
+}
+
+/* Story-mode street the figure walks along */
+.map-page .story-mode .story-panel {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+
+.story-street {
+  position: relative;
+  height: 92px;
+  margin-top: 6px;
+  border-bottom: 3px double var(--story-rule, rgba(92, 64, 38, 0.55));
+  background:
+    repeating-linear-gradient(90deg, rgba(92, 64, 38, 0.1) 0 18px, transparent 18px 22px) bottom / 100% 8px no-repeat;
+}
+
+.story-street__walker {
+  position: absolute;
+  bottom: 2px;
+  left: 12px;
+  width: 54px;
+  height: 90px;
+  transition: left 2.6s linear;
+}
+
+.story-street__walker.is-walking {
+  left: calc(100% - 70px);
+}
+
+.story-street__walker.is-returning {
+  transition-duration: 1.4s;
+}
+
+.story-street__walker.is-resetting {
+  transition: none;
+}
+
+.story-street__facing {
+  width: 100%;
+  height: 100%;
+  transition: transform 200ms ease;
+}
+
+.story-street__walker.is-returning .story-street__facing {
+  transform: scaleX(-1);
+}
+
+.map-page .story-mode .story-panel__controls {
+  margin-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .story-street {
+    height: 70px;
+  }
+
+  .story-street__walker {
+    width: 42px;
+    height: 70px;
+  }
+
+  .story-street__walker.is-walking {
+    left: calc(100% - 54px);
+  }
+}
+
+@media (max-height: 760px) {
+  .story-street {
+    height: 72px;
+  }
+
+  .story-street__walker {
+    width: 42px;
+    height: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mystery-figure__arm,
+  .mystery-figure__ember,
+  .mystery-figure__wisp,
+  .mystery-figure__puff,
+  .mystery-figure__leg,
+  .mystery-figure__body {
+    animation: none !important;
+  }
+
+  .story-street__walker,
+  .map-traveler.is-walking {
+    transition: none;
+  }
+}
+
+/* ================================================================== */
+/* Game layer: Quest Log, achievements, parchment cards                */
+/* ================================================================== */
+.quest-log {
+  position: absolute;
+  top: 96px;
+  right: 20px;
+  z-index: 1240;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 15rem;
+  padding: 14px 16px 14px;
+  border: 4px double rgba(92, 64, 38, 0.6);
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(0deg, rgba(92, 64, 38, 0.025) 0 1px, transparent 1px 3px),
+    #fbf6e8;
+  color: #2a1c12;
+  box-shadow: 0 14px 30px rgba(20, 40, 60, 0.22);
+  font-family: var(--font-body);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+.quest-log__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-variant-caps: all-small-caps;
+}
+
+.quest-log__gems {
+  display: flex;
+  gap: 9px;
+}
+
+.quest-log__gem,
+.achievement-toast__gem {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--dot-outline, #6b6b6b);
+  border-radius: 50% 50% 50% 0;
+  background: rgba(255, 255, 255, 0.4);
+  opacity: 0.4;
+  transform: rotate(-45deg);
+  transition: opacity 300ms ease, background 300ms ease;
+}
+
+.quest-log__gem.is-lit {
+  background: var(--dot-fill, #fff);
+  opacity: 1;
+}
+
+.quest-log__gem.phase-isolation,
+.achievement-toast__gem.phase-isolation { --dot-fill: #fff3b0; --dot-outline: #a68a1f; }
+.quest-log__gem.phase-conflict,
+.achievement-toast__gem.phase-conflict { --dot-fill: #ffd3a5; --dot-outline: #b8691f; }
+.quest-log__gem.phase-rupture,
+.achievement-toast__gem.phase-rupture { --dot-fill: #ffb3b3; --dot-outline: #b33a3a; }
+.quest-log__gem.phase-separation,
+.achievement-toast__gem.phase-separation { --dot-fill: #bfdfff; --dot-outline: #3f78b3; }
+.quest-log__gem.phase-confession,
+.achievement-toast__gem.phase-confession { --dot-fill: #ffffff; --dot-outline: #6b6b6b; }
+
+.quest-log__count {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.quest-log__bar {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: 1px solid rgba(92, 64, 38, 0.5);
+  border-radius: 999px;
+  background: rgba(92, 64, 38, 0.08);
+  overflow: hidden;
+}
+
+.quest-log__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #fff3b0, #ffd3a5, #ffb3b3, #bfdfff);
+  transition: width 500ms ease;
+}
+
+.quest-log__next {
+  margin: 0;
+  color: #6b5640;
+  font-size: 0.8rem;
+  font-style: italic;
+  text-align: center;
+}
+
+.map-page.is-intro-active .quest-log,
+.map-page.is-intro-leaving .quest-log,
+.map-page.is-story-mode .quest-log,
+.map-page.is-transitioning .quest-log,
+.map-page.is-panel-open .quest-log {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+}
+
+/* Achievement pop-up */
+.achievement-toast {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 22px 12px 18px;
+  border: 4px double rgba(92, 64, 38, 0.65);
+  border-radius: 6px;
+  background: #fbf6e8;
+  color: #2a1c12;
+  box-shadow: 0 18px 40px rgba(20, 40, 60, 0.3);
+  font-family: var(--font-body);
+  opacity: 0;
+  transform: translate(-50%, -24px);
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.achievement-toast[hidden] {
+  display: none;
+}
+
+.achievement-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.achievement-toast__gem {
+  width: 22px;
+  height: 22px;
+  background: var(--dot-fill, #fff);
+  opacity: 1;
+  animation: toast-gem-spin 900ms ease both;
+}
+
+.achievement-toast__copy {
+  display: grid;
+  gap: 2px;
+}
+
+.achievement-toast__title {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-variant-caps: all-small-caps;
+}
+
+.achievement-toast__text {
+  font-size: 0.9rem;
+}
+
+@keyframes toast-gem-spin {
+  from { transform: rotate(-45deg) scale(0.3); }
+  60% { transform: rotate(315deg) scale(1.2); }
+  to { transform: rotate(315deg) scale(1); }
+}
+
+/* Tab screens become parchment pages like the title screen (light mode) */
+.map-page[data-ui-theme="light"] .info-screen__card {
+  border: 6px double rgba(92, 64, 38, 0.55);
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(0deg, rgba(92, 64, 38, 0.025) 0 1px, transparent 1px 3px),
+    rgba(251, 246, 232, 0.96);
+  color: #2a1c12;
+}
+
+.map-page[data-ui-theme="light"] .info-screen,
+.map-page[data-ui-theme="light"] .abstract-map {
+  --color-text: #2a1c12;
+  --color-muted: #6b5640;
+}
+
+.map-page[data-ui-theme="light"] .info-drawer__title,
+.map-page[data-ui-theme="light"] .abstract-map__title {
+  font-family: var(--font-display);
+}
+
+.map-page[data-ui-theme="light"] .info-drawer__title::after {
+  content: "✦ ❦ ✦";
+  display: block;
+  margin-top: 6px;
+  color: rgba(92, 64, 38, 0.6);
+  font-size: 0.85rem;
+  letter-spacing: 0.4em;
+}
+
+@media (max-width: 720px) {
+  .quest-log {
+    top: auto;
+    right: 12px;
+    bottom: 84px;
+    width: 12.5rem;
+    padding: 10px 12px;
+  }
+}
+
+.mystery-figure__wisps {
+  animation: figure-wisps-visibility 6s ease-in-out infinite;
+}
+
+@keyframes figure-wisps-visibility {
+  0%, 20% { opacity: 1; }
+  26%, 50% { opacity: 0; }
+  58%, 100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mystery-figure__wisps {
+    animation: none !important;
+  }
+}

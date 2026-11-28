@@ -498,6 +498,10 @@
   });
 
   const PIN_ICON_SIZE = Object.freeze([36, 48]);
+  // Figure is 60x100 units drawn at 36x60px; anchored so it stands just to
+  // the left of the story dot with its feet level with the dot.
+  const TRAVELER_ICON_SIZE = Object.freeze([36, 60]);
+  const TRAVELER_ICON_ANCHOR = Object.freeze([42, 54]);
   const PIN_ICON_ANCHOR = Object.freeze([18, 44]);
 
   function toLatLng(location) {
@@ -1091,9 +1095,65 @@
       }
     }
 
+    // The mysterious little traveler stands beside the dot of the reader's
+    // current point in the story (slide numbers are 1-based).
+    placeTraveler(slideNumber, { walk = true } = {}) {
+      if (!this.map || !globalScope.MysteriousFigure) {
+        return;
+      }
+
+      const record = this.storyMarkerBySlideIndex.get(slideNumber);
+
+      if (!record) {
+        return;
+      }
+
+      const latLng = toLatLng(record.location);
+
+      if (!this.travelerMarker) {
+        this.travelerMarker = globalScope.L.marker(latLng, {
+          icon: globalScope.L.divIcon({
+            className: "map-traveler",
+            html: globalScope.MysteriousFigure.createFigureSvg({
+              className: "mystery-figure--map",
+              label: "You are here"
+            }),
+            iconSize: TRAVELER_ICON_SIZE,
+            iconAnchor: TRAVELER_ICON_ANCHOR
+          }),
+          interactive: false,
+          keyboard: false,
+          zIndexOffset: 900
+        }).addTo(this.map);
+        this.travelerSlideNumber = slideNumber;
+        return;
+      }
+
+      if (this.travelerSlideNumber === slideNumber) {
+        return;
+      }
+
+      const element = this.travelerMarker.getElement();
+
+      if (walk && element) {
+        element.classList.add("is-walking");
+        globalScope.clearTimeout(this.travelerWalkTimer);
+        this.travelerWalkTimer = globalScope.setTimeout(() => {
+          element.classList.remove("is-walking");
+        }, 1300);
+      }
+
+      this.travelerMarker.setLatLng(latLng);
+      this.travelerSlideNumber = slideNumber;
+    }
+
     setActiveStoryMarker(slideIndex, { pulse = true } = {}) {
       const previousRecord = this.storyMarkerBySlideIndex.get(this.activeStorySlideIndex);
       const nextRecord = this.storyMarkerBySlideIndex.get(slideIndex);
+
+      if (Number.isInteger(slideIndex)) {
+        this.placeTraveler(slideIndex);
+      }
 
       this.clearAuxiliaryMarkerSelection();
       this.activeStorySlideIndex = Number.isInteger(slideIndex) ? slideIndex : null;
