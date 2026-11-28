@@ -18,9 +18,40 @@
   const QUOTE_SOURCE_URL =
     "https://www.planetpublish.com/wp-content/uploads/2011/11/Crime_and_Punishment_T.pdf";
 
+  // Game layer: one piece of "evidence" the reader collects at each point
+  // (awarded when they open Read Quote & Analysis), and whether the scene
+  // happens by day or at dusk (the map dims and windows glow at dusk).
+  const EVIDENCE_BY_ID = Object.freeze({
+    "tenement-origin": { icon: "hat", name: "Raskolnikov’s tall hat", note: "The battered hat a passer-by mocks; he fears it will make him memorable." },
+    "marmeladov-tavern": { icon: "glass", name: "Marmeladov’s glass", note: "The drink Marmeladov nurses while confessing his family’s ruin." },
+    "marmeladov-tenement": { icon: "coins", name: "Coins on the windowsill", note: "The copper coins he leaves behind for the Marmeladovs." },
+    "tenement-return": { icon: "letter", name: "Mother’s letter", note: "News of Dunya’s engagement to Luzhin, which turns his grief to fury." },
+    "k-boulevard": { icon: "copecks", name: "Twenty copecks", note: "Money he gives the policeman to help the drunken girl on the boulevard." },
+    "river-embankment": { icon: "horseshoe", name: "The little mare’s horseshoe", note: "From the dream of the beaten horse that he cannot bear to watch." },
+    "sennaya-square": { icon: "clock", name: "Seven o’clock", note: "Overheard: Lizaveta will be away tomorrow at seven." },
+    "moneylenders-residence": { icon: "axe", name: "The axe", note: "Taken from the porter’s room and hidden in a loop inside his coat." },
+    "police-station": { icon: "summons", name: "The police summons", note: "A notice about a debt, which nearly undoes him." },
+    "voznesensky-loot": { icon: "purse", name: "The stolen purse", note: "Hidden unopened under a stone in a courtyard." },
+    "nikolaevsky-bridge": { icon: "coin", name: "The coin in the Neva", note: "An act of charity he flings into the river." },
+    "bridge-after-razumikhin": { icon: "shawl", name: "The wet shawl", note: "From the woman pulled out of the canal before his eyes." },
+    "sonya-apartment": { icon: "cross", name: "Sonya’s cypress cross", note: "The cross she gives him before he goes to confess." }
+  });
+
+  const DUSK_SCENES = Object.freeze(new Set([
+    "marmeladov-tavern",
+    "marmeladov-tenement",
+    "river-embankment",
+    "sennaya-square",
+    "moneylenders-residence",
+    "bridge-after-razumikhin",
+    "sonya-apartment"
+  ]));
+
   function createStoryEvent(event) {
     return Object.freeze({
       ...event,
+      evidence: EVIDENCE_BY_ID[event.id] ? Object.freeze({ ...EVIDENCE_BY_ID[event.id] }) : null,
+      timeOfDay: DUSK_SCENES.has(event.id) ? "dusk" : "day",
       // Every slide's quote cites the same edition of the novel.
       sourceUrl: QUOTE_SOURCE_URL,
       psychologyPhase:

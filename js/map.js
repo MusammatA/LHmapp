@@ -16,6 +16,16 @@
   const DECOR_PANE = "decorPane";
   const ROAD_PANE = "roadPane";
   const RUSTLE_PANE = "rustlePane";
+  const TOWN_PANE = "townPane";
+  const SKY_PANE = "skyPane";
+  const CART_SVG = `<svg viewBox="0 0 46 30" aria-hidden="true"><g stroke="#2a1c12" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M2 14 h20 v8 h-20 Z" fill="#a8743f"/><path d="M4 14 l3 -5 h12 l3 5" fill="#d9b27a"/>
+    <circle class="map-cart__wheel" cx="7" cy="24" r="4.5" fill="#f2e2c0"/><circle class="map-cart__wheel" cx="18" cy="24" r="4.5" fill="#f2e2c0"/>
+    <path d="M22 18 L28 16" stroke-width="1.6"/>
+    <path d="M27 20 Q27 12 35 12 Q41 12 41 18 L43 14 L45 16 L42 21 L39 21 V27 M30 21 V27 M35 21 V27" fill="#8a5a32"/>
+    <path d="M27 20 h12" fill="none"/><circle cx="41.5" cy="15.5" r="0.6" fill="#2a1c12"/>
+  </g></svg>`;
+  const GULL_SVG = `<svg viewBox="0 0 34 20" aria-hidden="true"><g class="map-gull__wings" fill="none" stroke="#2a1c12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8 Q9 1 17 10 Q25 1 32 8"/></g><ellipse cx="17" cy="11" rx="3" ry="2" fill="#ffffff" stroke="#2a1c12" stroke-width="1.2"/></svg>`;
   const BUILDING_ICON_SIZE = Object.freeze([44, 44]);
   // Building stands just above its dot so the coloured dot stays visible.
   const BUILDING_ICON_ANCHOR = Object.freeze([22, 50]);
@@ -785,6 +795,7 @@
       this.renderDirtRoad();
       this.renderPsychologicalPath();
       this.addWaterDecorations();
+      this.startTownLife();
       this.initPsychMapLegend();
       this.initPsychPhaseLabels();
 
@@ -964,6 +975,157 @@
       building.on("click", () => this.handleLocationSelection(location));
       this.buildingMarkers = this.buildingMarkers || [];
       this.buildingMarkers.push(building);
+      this.buildingRecords = this.buildingRecords || [];
+      this.buildingRecords.push({ marker: building, slideIndices: location.slideIndices, discovered: false });
+    }
+
+    // Buildings start "locked" (greyed, with a ? sign) and pop into colour
+    // with a puff of dust once the reader has visited that point.
+    findBuildingRecord(slideNumber) {
+      return (this.buildingRecords || []).find((record) => record.slideIndices.includes(slideNumber)) || null;
+    }
+
+    applyDiscoveredBuildings(slideNumbers) {
+      const discovered = new Set(slideNumbers);
+
+      (this.buildingRecords || []).forEach((record) => {
+        record.discovered = record.slideIndices.some((slideNumber) => discovered.has(slideNumber));
+        const element = record.marker.getElement();
+
+        if (element) {
+          element.classList.toggle("is-locked", !record.discovered);
+        }
+      });
+    }
+
+    setBuildingDiscovered(slideNumber, { animate = false } = {}) {
+      const record = this.findBuildingRecord(slideNumber);
+
+      if (!record || record.discovered) {
+        return;
+      }
+
+      record.discovered = true;
+
+      if (animate) {
+        // Played when the reader returns to the map so they can see it.
+        this.pendingBuildingReveals = this.pendingBuildingReveals || [];
+        this.pendingBuildingReveals.push(record);
+        return;
+      }
+
+      const element = record.marker.getElement();
+
+      if (element) {
+        element.classList.remove("is-locked");
+      }
+    }
+
+    flushBuildingReveals() {
+      const records = this.pendingBuildingReveals || [];
+      this.pendingBuildingReveals = [];
+
+      records.forEach((record, index) => {
+        globalScope.setTimeout(() => {
+          const element = record.marker.getElement();
+
+          if (!element) {
+            return;
+          }
+
+          element.classList.remove("is-locked");
+          element.classList.add("is-revealing");
+          globalScope.setTimeout(() => element.classList.remove("is-revealing"), 1400);
+        }, 300 + index * 350);
+      });
+    }
+
+    // Scenes at dusk dim the map and light the windows.
+    updateTimeOfDay(slideNumber) {
+      const storyEvent = this.storyEvents[slideNumber - 1];
+
+      if (this.mapElement && storyEvent) {
+        this.mapElement.classList.toggle("is-dusk", storyEvent.timeOfDay === "dusk");
+      }
+    }
+
+    // Townsfolk: now and then a horse cart trundles along the story road, and
+    // a gull flies over the Neva.
+    startTownLife() {
+      const prefersReducedMotion = globalScope.matchMedia
+        && globalScope.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (prefersReducedMotion || !this.map || this.storyEvents.length < 2) {
+        return;
+      }
+
+      if (!this.map.getPane(TOWN_PANE)) {
+        const pane = this.map.createPane(TOWN_PANE);
+        pane.style.zIndex = "395";
+        pane.style.pointerEvents = "none";
+      }
+
+      if (!this.map.getPane(SKY_PANE)) {
+        const pane = this.map.createPane(SKY_PANE);
+        pane.style.zIndex = "640";
+        pane.style.pointerEvents = "none";
+      }
+
+      const scheduleCart = (delay) => globalScope.setTimeout(() => {
+        const start = Math.floor(Math.random() * (this.storyEvents.length - 1));
+        const from = toLatLng(this.storyEvents[start]);
+        const to = toLatLng(this.storyEvents[start + 1]);
+        this.animateTraveller(from, to, "map-cart", CART_SVG, [46, 30], [23, 26], TOWN_PANE, 34);
+        scheduleCart(30000 + Math.random() * 25000);
+      }, delay);
+
+      const scheduleGull = (delay) => globalScope.setTimeout(() => {
+        const westToEast = Math.random() < 0.5;
+        const from = westToEast ? [59.948, 30.2] : [59.952, 30.4];
+        const to = westToEast ? [59.952, 30.4] : [59.948, 30.2];
+        this.animateTraveller(from, to, "map-gull", GULL_SVG, [34, 20], [17, 10], SKY_PANE, 70);
+        scheduleGull(25000 + Math.random() * 20000);
+      }, delay);
+
+      scheduleCart(8000);
+      scheduleGull(14000);
+    }
+
+    // Moves a little sprite from one place to another at a steady speed
+    // (pixels per second at the current zoom), facing its direction of travel.
+    animateTraveller(from, to, className, svg, iconSize, iconAnchor, pane, speed) {
+      const fromPoint = this.map.latLngToLayerPoint(from);
+      const toPoint = this.map.latLngToLayerPoint(to);
+      const durationMs = Math.max(4000, (fromPoint.distanceTo(toPoint) / speed) * 1000);
+      const facingLeft = toPoint.x < fromPoint.x;
+      const marker = globalScope.L.marker(from, {
+        icon: globalScope.L.divIcon({
+          className: `${className}${facingLeft ? " is-facing-left" : ""}`,
+          html: svg,
+          iconSize,
+          iconAnchor
+        }),
+        interactive: false,
+        keyboard: false,
+        pane
+      }).addTo(this.map);
+      const startTime = performance.now();
+
+      const step = (now) => {
+        const progress = Math.min(1, (now - startTime) / durationMs);
+        marker.setLatLng([
+          from[0] + (to[0] - from[0]) * progress,
+          from[1] + (to[1] - from[1]) * progress
+        ]);
+
+        if (progress < 1) {
+          globalScope.requestAnimationFrame(step);
+        } else {
+          marker.remove();
+        }
+      };
+
+      globalScope.requestAnimationFrame(step);
     }
 
     ensureBuildingPane() {
@@ -1075,6 +1237,7 @@
           whaleElement.classList.remove("is-spouting", "is-splashing");
           void whaleElement.offsetWidth;
           whaleElement.classList.add(move);
+          globalScope.dispatchEvent(new CustomEvent("whale:surface"));
           globalScope.setTimeout(() => whaleElement.classList.remove(move), 5200);
         }
 
@@ -1412,6 +1575,7 @@
       }
 
       const latLng = toLatLng(record.location);
+      this.updateTimeOfDay(slideNumber);
 
       if (!this.travelerMarker) {
         this.travelerMarker = globalScope.L.marker(latLng, {

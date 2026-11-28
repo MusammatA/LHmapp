@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=20261128q">
+  <link rel="stylesheet" href="css/styles.css?v=20261128s">
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -160,6 +160,8 @@
             <li>The map is drawn like a storybook game board: each of the 13 points has a little building based on how the novel describes the place, joined by a dirt road in story order. Move your cursor across the meadow and the grass springs up and sways (over water it ripples). Keep an eye on the water for a whale, and on the sky for gusts of wind.</li>
             <li>When the map is zoomed out, labels show only their number; hover over one (or zoom in) to see the place name.</li>
             <li>The little figure in the top hat and trench coat marks where you are in the story; in story mode he strolls along the street to the <strong>Next</strong> button and waits there for you. The <strong>Quest Log</strong> (top right) tracks how many of the 13 points you have discovered and which of the 5 phases you have unlocked; a pop-up appears each time you unlock a new phase.</li>
+            <li>Open <strong>Read Quote &amp; Analysis</strong> at each point to collect a piece of evidence from the novel (the axe, the stolen purse, Sonya’s cross…) for your <strong>Evidence Satchel</strong> in the Quest Log. Buildings stay greyed out with a <strong>?</strong> until you visit them, then pop into colour.</li>
+            <li>Evening scenes dim the map and light the windows. Watch for a horse cart on the road and a gull over the Neva. Finish the story to read the <strong>Epilogue</strong> and download your journey card.</li>
             <li>Click <strong>Zoom Out</strong> to reveal all mapped locations, including the Columbia Literature Humanities pin.</li>
             <li>Use the top tabs to switch between <strong>Map</strong>, <strong>Abstract Map</strong>, <strong>User Guide</strong>, <strong>Works Cited</strong>, <strong>About Developer</strong>, and <strong>Settings</strong>.</li>
             <li>The <strong>Abstract Map</strong> shows the same events as a horizontal psychological timeline; click any node to open that story moment.</li>
@@ -232,8 +234,7 @@
             >
             <div class="developer-profile__text">
               <p class="info-drawer__developer-name">Musammat Aktar</p>
-              <p class="info-drawer__copy">Student at Columbia University studying Mathematics and Computer Science</p>
-              <p class="info-drawer__copy">Literature Humanities 2025–2026, Professor Kitzinger</p>
+              <p class="info-drawer__copy">Hi! I’m Musammat, a computer science and mathematics student in Columbia’s Class of 2029. I built this website as my final project for Professor Kitzinger’s Literature Humanities class. I found the course challenging, but getting to explore <em>Crime and Punishment</em> through something I love doing, coding, helped me understand the novel and enjoy it more. A special thank you to Professor Kitzinger for guiding me through the readings and giving me the freedom to build this as the final project.</p>
               <div class="developer-profile__links">
                 <a class="developer-profile__link" href="https://github.com/MusammatA" target="_blank" rel="noreferrer">GitHub</a>
                 <a class="developer-profile__link" href="https://www.linkedin.com/in/musammat-aktar-3585b5321/" target="_blank" rel="noreferrer">LinkedIn</a>
@@ -314,6 +315,9 @@
       <p class="quest-log__count" data-quest-count>0 of 13 points discovered</p>
       <span class="quest-log__bar" aria-hidden="true"><span class="quest-log__fill" data-quest-fill></span></span>
       <p class="quest-log__next" data-quest-next>Next: Raskolnikov’s Tenement</p>
+      <p class="quest-log__satchel-title">Evidence Satchel</p>
+      <div class="quest-log__satchel" data-quest-satchel></div>
+      <button class="quest-log__epilogue" type="button" data-quest-epilogue hidden>Read the Epilogue</button>
     </aside>
 
     <div class="achievement-toast" data-achievement role="status" aria-live="polite" hidden>
@@ -333,6 +337,28 @@
         <li>The <strong>Abstract Map</strong> tab shows the whole journey as a timeline.</li>
       </ol>
       <button class="welcome-tip__close" type="button" data-welcome-tip-close>Got it</button>
+    </section>
+
+    <section class="epilogue" data-epilogue hidden role="dialog" aria-modal="true" aria-labelledby="epilogue-title">
+      <div class="epilogue__page">
+        <p class="epilogue__eyebrow">Epilogue &middot; Siberia</p>
+        <h2 class="epilogue__title" id="epilogue-title">Renewed by Love</h2>
+        <div class="epilogue__art" data-epilogue-art></div>
+        <blockquote class="epilogue__quote">
+          “They were renewed by love; the heart of each held infinite sources of life for the heart of the other.”
+          <cite>Crime and Punishment, Epilogue, Chapter 2</cite>
+        </blockquote>
+        <div class="epilogue__seal" data-epilogue-seal hidden>
+          <span class="epilogue__seal-ring" aria-hidden="true">&#10022;</span>
+          <span class="epilogue__seal-text">Quest Complete</span>
+        </div>
+        <p class="epilogue__satchel-title" data-epilogue-satchel-title>Evidence you gathered</p>
+        <div class="epilogue__satchel" data-epilogue-satchel></div>
+        <div class="epilogue__actions">
+          <button class="epilogue__button" type="button" data-epilogue-download>Download Journey Card</button>
+          <button class="epilogue__button epilogue__button--primary" type="button" data-epilogue-close>Return to the Map</button>
+        </div>
+      </div>
     </section>
 
     <div class="story-veil" data-story-veil hidden></div>
@@ -497,10 +523,12 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
   ></script>
-  <script defer src="js/data.js?v=20261128q"></script>
-  <script defer src="js/figure.js?v=20261128q"></script>
-  <script defer src="js/buildings.js?v=20261128q"></script>
-  <script defer src="js/map.js?v=20261128q"></script>
-  <script defer src="js/app.js?v=20261128q"></script>
+  <script defer src="js/data.js?v=20261128s"></script>
+  <script defer src="js/figure.js?v=20261128s"></script>
+  <script defer src="js/buildings.js?v=20261128s"></script>
+  <script defer src="js/evidence.js?v=20261128s"></script>
+  <script defer src="js/epilogue.js?v=20261128s"></script>
+  <script defer src="js/map.js?v=20261128s"></script>
+  <script defer src="js/app.js?v=20261128s"></script>
 </body>
 </html>

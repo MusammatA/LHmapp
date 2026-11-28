@@ -47,10 +47,12 @@
     <path d="M23.6 37 Q30 45 36.4 37 L37 41 Q30 47 23 41 Z" fill="#111114"></path>
 
     <!-- Top hat, pulled down low -->
-    <rect x="20.5" y="7" width="19" height="22" rx="1.6" fill="#0d0d0f"></rect>
-    <rect x="20.5" y="23.5" width="19" height="3.6" fill="#5a1414"></rect>
-    <ellipse cx="30" cy="29.6" rx="14.5" ry="3.1" fill="#0d0d0f"></ellipse>
-    <path d="M22 9 L22 23" stroke="#2a2a2f" stroke-width="1"></path>
+    <g class="mystery-figure__hat">
+      <rect x="20.5" y="7" width="19" height="22" rx="1.6" fill="#0d0d0f"></rect>
+      <rect x="20.5" y="23.5" width="19" height="3.6" fill="#5a1414"></rect>
+      <ellipse cx="30" cy="29.6" rx="14.5" ry="3.1" fill="#0d0d0f"></ellipse>
+      <path d="M22 9 L22 23" stroke="#2a2a2f" stroke-width="1"></path>
+    </g>
 
     <!-- Smoking arm (pivots at the shoulder) -->
     <g class="mystery-figure__arm">

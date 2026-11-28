@@ -6314,3 +6314,573 @@ body {
   0% { opacity: 0.9; transform: scale(0.3); }
   100% { opacity: 0; transform: scale(1.8); }
 }
+
+/* ================================================================== */
+/* Evidence satchel                                                    */
+/* ================================================================== */
+.evidence-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.map-page .quest-log {
+  width: 16.5rem;
+}
+
+.quest-log__satchel-title {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+}
+
+.quest-log__satchel {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  width: 100%;
+}
+
+.quest-log__slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 2px;
+  border: 2px dashed rgba(92, 64, 38, 0.45);
+  border-radius: 7px;
+  background: rgba(92, 64, 38, 0.06);
+  color: #8a7560;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+}
+
+.quest-log__slot.is-collected {
+  border: 2px solid var(--cartoon-ink, #2a1c12);
+  background: #fffdf6;
+  box-shadow: 0 2px 0 var(--cartoon-ink, #2a1c12);
+  animation: slot-pop 500ms ease both;
+}
+
+@keyframes slot-pop {
+  from { transform: scale(0.4); }
+  70% { transform: scale(1.15); }
+  to { transform: scale(1); }
+}
+
+.quest-log__epilogue {
+  margin-top: 4px;
+  padding: 8px 14px;
+  border: 2px solid var(--cartoon-ink, #2a1c12);
+  border-radius: 10px;
+  background: #ffe7a3;
+  box-shadow: 0 3px 0 var(--cartoon-ink, #2a1c12);
+  color: var(--cartoon-ink, #2a1c12);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  animation: intro-start-pulse 1.8s ease-in-out infinite;
+}
+
+.quest-log__epilogue[hidden] {
+  display: none;
+}
+
+.achievement-toast__item {
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  border: 2px solid var(--cartoon-ink, #2a1c12);
+  border-radius: 10px;
+  background: #fffdf6;
+  animation: slot-pop 600ms ease both;
+}
+
+/* ================================================================== */
+/* Epilogue                                                            */
+/* ================================================================== */
+.epilogue {
+  position: absolute;
+  inset: 0;
+  z-index: 1600;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  overflow-y: auto;
+  background: radial-gradient(ellipse at center, rgba(253, 230, 166, 0.55), rgba(42, 28, 18, 0.72));
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.epilogue[hidden] {
+  display: none;
+}
+
+.epilogue.is-visible {
+  opacity: 1;
+}
+
+.epilogue__page {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(940px, 100%);
+  padding: 26px clamp(16px, 4vw, 40px) 28px;
+  border: 3px solid var(--cartoon-ink, #2a1c12);
+  border-radius: 18px;
+  outline: 3px double rgba(92, 64, 38, 0.6);
+  outline-offset: -12px;
+  background:
+    repeating-linear-gradient(0deg, rgba(92, 64, 38, 0.025) 0 1px, transparent 1px 3px),
+    #fbf6e8;
+  box-shadow: 0 7px 0 var(--cartoon-ink, #2a1c12), 0 30px 60px rgba(20, 20, 30, 0.4);
+  color: var(--cartoon-ink, #2a1c12);
+  text-align: center;
+  transform: translateY(20px) scale(0.98);
+  transition: transform 500ms var(--transition-ease);
+}
+
+.epilogue.is-visible .epilogue__page {
+  transform: none;
+}
+
+.epilogue__eyebrow {
+  margin: 0;
+  color: #8a1c1c;
+  font-family: var(--font-storybook);
+  font-style: italic;
+  font-size: 1.05rem;
+}
+
+.epilogue__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 400;
+}
+
+.epilogue__art {
+  width: 100%;
+  aspect-ratio: 900 / 560;
+  overflow: hidden;
+  border: 3px solid var(--cartoon-ink, #2a1c12);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--cartoon-ink, #2a1c12);
+}
+
+.epilogue__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.epilogue__quote {
+  max-width: 44rem;
+  margin: 4px 0 0;
+  font-family: var(--font-storybook);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.epilogue__quote cite {
+  display: block;
+  margin-top: 6px;
+  color: #6b5640;
+  font-size: 0.88rem;
+}
+
+.epilogue__seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 18px 6px 8px;
+  border: 3px solid #8a1c1c;
+  border-radius: 999px;
+  background: #b3302a;
+  color: #fff6e0;
+  box-shadow: 0 3px 0 #5a1010;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  transform: rotate(-3deg);
+  animation: slot-pop 700ms ease both;
+}
+
+.epilogue__seal[hidden] {
+  display: none;
+}
+
+.epilogue__seal-ring {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px dashed #ffe7a3;
+  border-radius: 50%;
+}
+
+.epilogue__satchel-title {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.epilogue__satchel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.epilogue__item {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 4px;
+  border: 2px dashed rgba(92, 64, 38, 0.4);
+  border-radius: 12px;
+  font-family: var(--font-storybook);
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.epilogue__item svg {
+  width: 40px;
+  height: 40px;
+}
+
+.epilogue__item.is-collected {
+  border: 2px solid var(--cartoon-ink, #2a1c12);
+  background: #fffdf6;
+  box-shadow: 0 2px 0 var(--cartoon-ink, #2a1c12);
+}
+
+.epilogue__item-missing {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #8a7560;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+.epilogue__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.epilogue__button {
+  padding: 11px 22px;
+  border: 3px solid var(--cartoon-ink, #2a1c12);
+  border-radius: 12px;
+  background: #b9d9eb;
+  box-shadow: 0 4px 0 var(--cartoon-ink, #2a1c12);
+  color: var(--cartoon-ink, #2a1c12);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.epilogue__button--primary {
+  background: var(--cartoon-ink, #2a1c12);
+  color: #fbf6e8;
+}
+
+.epilogue__button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--cartoon-ink, #2a1c12);
+}
+
+.epilogue__button:focus-visible {
+  outline: 3px solid #3f78b3;
+  outline-offset: 3px;
+}
+
+/* Painting motion: breathing rays, swaying grass, blowing hair, light motes */
+.epilogue-rays {
+  transform-box: view-box;
+  transform-origin: 452px 352px;
+  animation: epilogue-rays 14s ease-in-out infinite alternate;
+}
+
+@keyframes epilogue-rays {
+  from { transform: rotate(-2deg) scale(1); opacity: 0.85; }
+  to { transform: rotate(2deg) scale(1.04); opacity: 1; }
+}
+
+.epilogue-sun {
+  animation: epilogue-sun 5s ease-in-out infinite alternate;
+}
+
+@keyframes epilogue-sun {
+  from { filter: drop-shadow(0 0 6px #fff1b8); }
+  to { filter: drop-shadow(0 0 22px #ffe08a); }
+}
+
+.epilogue-grass {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: epilogue-grass 4s ease-in-out infinite alternate;
+}
+
+.epilogue-grass--1 { animation-duration: 3.4s; animation-delay: -1.2s; }
+.epilogue-grass--2 { animation-duration: 4.6s; animation-delay: -2.4s; }
+
+@keyframes epilogue-grass {
+  from { transform: skewX(-3deg); }
+  to { transform: skewX(4deg); }
+}
+
+.epilogue-hair {
+  transform-box: view-box;
+  transform-origin: 482px 306px;
+  animation: epilogue-hair 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes epilogue-hair {
+  0% { transform: rotate(-3deg) scaleX(0.96); }
+  50% { transform: rotate(4deg) scaleX(1.04); }
+  100% { transform: rotate(-1deg) scaleX(1); }
+}
+
+.epilogue-mote {
+  animation: epilogue-mote 6s ease-in-out infinite;
+}
+
+@keyframes epilogue-mote {
+  0% { opacity: 0; transform: translate(0, 0); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(14px, -46px); }
+}
+
+.epilogue-bird {
+  animation: epilogue-bird 12s linear infinite;
+}
+
+.epilogue-bird--late {
+  animation-delay: -6s;
+}
+
+@keyframes epilogue-bird {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(120px); }
+}
+
+/* ================================================================== */
+/* Locked / unlocked buildings                                         */
+/* ================================================================== */
+.map-building.is-locked .story-building {
+  filter: grayscale(1) brightness(1.1) opacity(0.72) drop-shadow(0 3px 0 rgba(42, 28, 18, 0.25));
+}
+
+.map-building.is-locked::after {
+  content: "?";
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--cartoon-ink, #2a1c12);
+  border-radius: 50%;
+  background: #fbf6e8;
+  color: var(--cartoon-ink, #2a1c12);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.map-building.is-revealing .story-building {
+  animation: building-reveal 900ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.map-building.is-revealing::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 70px;
+  height: 30px;
+  margin-left: -35px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 20% 60%, rgba(217, 178, 122, 0.95) 0 8px, transparent 9px),
+    radial-gradient(circle at 50% 40%, rgba(232, 210, 170, 0.95) 0 10px, transparent 11px),
+    radial-gradient(circle at 80% 60%, rgba(217, 178, 122, 0.95) 0 8px, transparent 9px);
+  animation: building-dust 1s ease-out both;
+  pointer-events: none;
+}
+
+@keyframes building-reveal {
+  0% { transform: scale(0.2) translateY(10px); filter: grayscale(1); }
+  60% { transform: scale(1.25) translateY(-6px); filter: grayscale(0); }
+  100% { transform: scale(1); }
+}
+
+@keyframes building-dust {
+  0% { opacity: 1; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(1.8) translateY(-8px); }
+}
+
+/* ================================================================== */
+/* Day and dusk                                                        */
+/* ================================================================== */
+.map-canvas .leaflet-tile-pane {
+  transition: filter 1.4s ease;
+}
+
+.map-canvas.is-dusk .leaflet-tile-pane {
+  filter: url(#cartoon-map) brightness(0.72) saturate(0.85) hue-rotate(12deg);
+}
+
+.map-canvas.is-dusk .story-building rect[fill="#6d8fb0"],
+.map-canvas.is-dusk .story-building rect[fill="#5d6f80"] {
+  fill: #ffd36a;
+}
+
+.map-canvas.is-dusk .story-building {
+  filter: drop-shadow(0 0 6px rgba(255, 211, 106, 0.6)) drop-shadow(0 3px 0 rgba(42, 28, 18, 0.35));
+}
+
+/* ================================================================== */
+/* Townsfolk: horse cart and gull                                      */
+/* ================================================================== */
+.map-cart,
+.map-gull {
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+}
+
+.map-cart svg,
+.map-gull svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.map-cart.is-facing-left svg {
+  transform: scaleX(-1);
+}
+
+.map-cart svg {
+  animation: cart-bump 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes cart-bump {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.5px); }
+}
+
+.map-cart.is-facing-left svg {
+  animation-name: cart-bump-left;
+}
+
+@keyframes cart-bump-left {
+  from { transform: scaleX(-1) translateY(0); }
+  to { transform: scaleX(-1) translateY(-1.5px); }
+}
+
+.map-gull__wings {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: gull-flap 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes gull-flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-0.6); }
+}
+
+/* ================================================================== */
+/* Figure moods                                                        */
+/* ================================================================== */
+/* Nervous: no cigarette break, trembling, quick steps */
+.story-street__walker[data-mood="nervous"] .mystery-figure__arm,
+.story-street__walker[data-mood="nervous"] .mystery-figure__ember,
+.story-street__walker[data-mood="nervous"] .mystery-figure__puff {
+  animation: none;
+}
+
+.story-street__walker[data-mood="nervous"] .mystery-figure__wisps {
+  animation: none;
+  opacity: 0;
+}
+
+.story-street__walker[data-mood="nervous"].is-walking .mystery-figure__leg--left,
+.story-street__walker[data-mood="nervous"].is-walking .mystery-figure__leg--right {
+  animation-duration: 0.55s;
+}
+
+.story-street__walker[data-mood="nervous"].is-walking .mystery-figure__leg--right {
+  animation-delay: -0.275s;
+}
+
+.story-street__walker[data-mood="nervous"] .story-street__facing {
+  animation: figure-tremble 0.18s linear infinite;
+}
+
+.story-street__walker[data-mood="nervous"].is-waiting .story-street__facing {
+  animation: figure-fidget 1.6s ease-in-out infinite;
+}
+
+@keyframes figure-tremble {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-0.8px); }
+  75% { transform: translateX(0.8px); }
+}
+
+@keyframes figure-fidget {
+  0%, 100% { transform: translateX(0) scaleX(1); }
+  25% { transform: translateX(-4px) scaleX(-1); }
+  50% { transform: translateX(-4px) scaleX(-1); }
+  75% { transform: translateX(0) scaleX(1); }
+}
+
+/* Reverent: puts the cigarette away and tips his hat */
+.story-street__walker[data-mood="reverent"] .mystery-figure__arm,
+.story-street__walker[data-mood="reverent"] .mystery-figure__ember,
+.story-street__walker[data-mood="reverent"] .mystery-figure__puff {
+  animation: none;
+}
+
+.story-street__walker[data-mood="reverent"] .mystery-figure__wisps,
+.story-street__walker[data-mood="reverent"] .mystery-figure__arm {
+  opacity: 0;
+}
+
+.mystery-figure__hat {
+  transform-box: view-box;
+  transform-origin: 30px 29px;
+}
+
+.story-street__walker[data-mood="reverent"].is-waiting .mystery-figure__hat {
+  animation: figure-hat-tip 4s ease-in-out infinite;
+}
+
+@keyframes figure-hat-tip {
+  0%, 55%, 100% { transform: translateY(0) rotate(0deg); }
+  65%, 80% { transform: translateY(-7px) rotate(-14deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epilogue-rays,
+  .epilogue-sun,
+  .epilogue-grass,
+  .epilogue-hair,
+  .epilogue-mote,
+  .epilogue-bird,
+  .story-street__walker[data-mood] .story-street__facing,
+  .story-street__walker[data-mood] .mystery-figure__hat,
+  .quest-log__epilogue {
+    animation: none !important;
+  }
+}

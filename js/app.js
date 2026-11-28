@@ -54,10 +54,176 @@
     }
   }
 
+  // Small synthesized sound effects (no audio files): page turns, chimes,
+  // footsteps and whale splashes. They follow the site's Sound On/Off switch
+  // and volume slider.
+  let soundEffects = null;
+
+  function createSoundEffects(elements) {
+    let context = null;
+    let noiseBuffer = null;
+
+    function ensureContext() {
+      if (!context) {
+        const AudioContextClass = globalScope.AudioContext || globalScope.webkitAudioContext;
+
+        if (!AudioContextClass) {
+          return null;
+        }
+
+        context = new AudioContextClass();
+      }
+
+      if (context.state === "suspended") {
+        context.resume();
+      }
+
+      return context;
+    }
+
+    function level() {
+      const toggle = elements.ambientToggleButton;
+      const isOn = !toggle || toggle.getAttribute("aria-pressed") !== "false";
+
+      if (!isOn) {
+        return 0;
+      }
+
+      const volume = Number(elements.audioVolumeInput ? elements.audioVolumeInput.value : 25) / 100;
+      return Number.isFinite(volume) ? volume : 0.25;
+    }
+
+    function getNoise(audio) {
+      if (!noiseBuffer) {
+        noiseBuffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+
+        for (let index = 0; index < data.length; index += 1) {
+          data[index] = Math.random() * 2 - 1;
+        }
+      }
+
+      return noiseBuffer;
+    }
+
+    function play(build, baseGain) {
+      const gainLevel = level() * baseGain;
+
+      if (gainLevel <= 0) {
+        return;
+      }
+
+      const audio = ensureContext();
+
+      if (!audio) {
+        return;
+      }
+
+      const output = audio.createGain();
+      output.gain.value = gainLevel;
+      output.connect(audio.destination);
+      build(audio, output, audio.currentTime);
+    }
+
+    function noiseBurst(audio, output, start, duration, filterType, fromFrequency, toFrequency, peak) {
+      const source = audio.createBufferSource();
+      const filter = audio.createBiquadFilter();
+      const envelope = audio.createGain();
+      source.buffer = getNoise(audio);
+      filter.type = filterType;
+      filter.frequency.setValueAtTime(fromFrequency, start);
+      filter.frequency.exponentialRampToValueAtTime(toFrequency, start + duration);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(peak, start + duration * 0.15);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      source.connect(filter).connect(envelope).connect(output);
+      source.start(start);
+      source.stop(start + duration + 0.05);
+    }
+
+    function tone(audio, output, start, frequency, duration, peak, type = "sine") {
+      const oscillator = audio.createOscillator();
+      const envelope = audio.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(peak, start + 0.01);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(envelope).connect(output);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.05);
+    }
+
+    document.addEventListener("pointerdown", ensureContext, { once: true });
+
+    return Object.freeze({
+      pageTurn() {
+        play((audio, output, now) => {
+          noiseBurst(audio, output, now, 0.28, "bandpass", 2600, 700, 0.9);
+          noiseBurst(audio, output, now + 0.12, 0.18, "bandpass", 1800, 500, 0.5);
+        }, 0.5);
+      },
+      chime() {
+        play((audio, output, now) => {
+          [1318.5, 1568, 2093].forEach((frequency, index) => {
+            tone(audio, output, now + index * 0.1, frequency, 1.1, 0.35);
+          });
+        }, 0.6);
+      },
+      step() {
+        play((audio, output, now) => {
+          const oscillator = audio.createOscillator();
+          const envelope = audio.createGain();
+          oscillator.frequency.setValueAtTime(110, now);
+          oscillator.frequency.exponentialRampToValueAtTime(55, now + 0.08);
+          envelope.gain.setValueAtTime(0.0001, now);
+          envelope.gain.exponentialRampToValueAtTime(0.6, now + 0.008);
+          envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+          oscillator.connect(envelope).connect(output);
+          oscillator.start(now);
+          oscillator.stop(now + 0.12);
+          noiseBurst(audio, output, now, 0.06, "lowpass", 900, 300, 0.25);
+        }, 0.18);
+      },
+      splash() {
+        play((audio, output, now) => {
+          noiseBurst(audio, output, now, 0.9, "lowpass", 2200, 400, 0.9);
+          noiseBurst(audio, output, now + 0.25, 0.6, "lowpass", 1400, 300, 0.5);
+        }, 0.45);
+      }
+    });
+  }
+
+  const EVIDENCE_COLLECTED_KEY = "geography-of-guilt.evidence.v1";
+
+  function readIndexSet(storageKey) {
+    try {
+      const parsed = JSON.parse(globalScope.localStorage.getItem(storageKey) || "[]");
+      return new Set(
+        Array.isArray(parsed)
+          ? parsed.filter((value) => Number.isInteger(value) && value >= 0 && value < STORY_EVENTS.length)
+          : []
+      );
+    } catch (error) {
+      return new Set();
+    }
+  }
+
+  function evidenceIconSvg(index, label) {
+    const evidence = STORY_EVENTS[index] && STORY_EVENTS[index].evidence;
+    return evidence && globalScope.EvidenceIcons
+      ? globalScope.EvidenceIcons.createEvidenceSvg(evidence.icon, label)
+      : "";
+  }
+
   // Game layer: remembers which points have been discovered, lights phase
   // gems in the Quest Log, and shows achievement pop-ups.
-  function createQuestController() {
+  function createQuestController({ onDiscover = () => {} } = {}) {
     const discovered = readDiscoveredSlides();
+    const collected = readIndexSet(EVIDENCE_COLLECTED_KEY);
+    const satchelElement = document.querySelector("[data-quest-satchel]");
+    const epilogueButton = document.querySelector("[data-quest-epilogue]");
+    const listeners = { epilogue: [] };
     const countElement = document.querySelector("[data-quest-count]");
     const fillElement = document.querySelector("[data-quest-fill]");
     const nextElement = document.querySelector("[data-quest-next]");
@@ -97,6 +263,24 @@
         gem.classList.toggle("is-lit", phases.has(gem.dataset.questGem));
       });
 
+      if (satchelElement) {
+        satchelElement.replaceChildren(...STORY_EVENTS.map((storyEvent, index) => {
+          const slot = document.createElement("span");
+          const evidence = storyEvent.evidence;
+          const isCollected = collected.has(index);
+          slot.className = `quest-log__slot${isCollected ? " is-collected" : ""}`;
+          slot.title = isCollected && evidence
+            ? `${evidence.name}: ${evidence.note}`
+            : `Point ${index + 1}: open Read Quote & Analysis to find this evidence`;
+          slot.innerHTML = isCollected ? evidenceIconSvg(index) : '<span aria-hidden="true">?</span>';
+          return slot;
+        }));
+      }
+
+      if (epilogueButton) {
+        epilogueButton.hidden = discovered.size < total;
+      }
+
       if (nextElement) {
         const nextIndex = STORY_EVENTS.findIndex((storyEvent, index) => !discovered.has(index));
         nextElement.textContent = nextIndex === -1
@@ -114,7 +298,17 @@
       isToastShowing = true;
       toastTitleElement.textContent = toast.title;
       toastTextElement.textContent = toast.text;
-      toastGemElement.className = `achievement-toast__gem phase-${toast.phase}`;
+      if (toast.iconHtml) {
+        toastGemElement.className = "achievement-toast__item";
+        toastGemElement.innerHTML = toast.iconHtml;
+      } else {
+        toastGemElement.className = `achievement-toast__gem phase-${toast.phase}`;
+        toastGemElement.innerHTML = "";
+      }
+
+      if (soundEffects) {
+        soundEffects.chime();
+      }
       toastElement.hidden = false;
       globalScope.requestAnimationFrame(() => toastElement.classList.add("is-visible"));
 
@@ -144,6 +338,7 @@
       discovered.add(index);
       save();
       render();
+      onDiscover(index);
 
       if (isNewPhase) {
         queueToast({
@@ -162,9 +357,46 @@
       }
     }
 
+    // Evidence is awarded the first time the reader opens a point's quote.
+    function collect(index) {
+      if (!Number.isInteger(index) || collected.has(index) || !STORY_EVENTS[index].evidence) {
+        return;
+      }
+
+      collected.add(index);
+
+      try {
+        globalScope.localStorage.setItem(EVIDENCE_COLLECTED_KEY, JSON.stringify(Array.from(collected)));
+      } catch (error) {
+        // Collection still works for this visit without storage.
+      }
+
+      render();
+      queueToast({
+        title: `Evidence Found · ${collected.size} of ${STORY_EVENTS.length}`,
+        text: STORY_EVENTS[index].evidence.name,
+        iconHtml: evidenceIconSvg(index)
+      });
+    }
+
+    if (epilogueButton) {
+      epilogueButton.addEventListener("click", () => {
+        listeners.epilogue.forEach((listener) => listener());
+      });
+    }
+
     render();
 
-    return Object.freeze({ discover });
+    return Object.freeze({
+      discover,
+      collect,
+      getDiscovered: () => new Set(discovered),
+      getCollected: () => new Set(collected),
+      isComplete: () => discovered.size === STORY_EVENTS.length,
+      onEpilogueRequest(listener) {
+        listeners.epilogue.push(listener);
+      }
+    });
   }
   const STORY_AUDIO_VOLUME_SESSION_KEY = "geography-of-guilt.story-volume.v2";
   const STORY_ENTRY_MODE = Object.freeze({
@@ -1270,6 +1502,7 @@
   ) {
     const abstractMapController = auxiliaryControllers.abstractMapController || null;
     const questController = auxiliaryControllers.questController || null;
+    const epilogueController = auxiliaryControllers.epilogueController || null;
     const state = {
       currentIndex: 0,
       isBusy: false,
@@ -1295,10 +1528,44 @@
 
     // On every slide the figure starts at the left and slowly strolls (still
     // smoking) to the Next button, then waits there until the reader moves on.
+    // The figure mirrors Raskolnikov's state of mind at key scenes: nervous
+    // (no cigarette, quick jittery steps) around the murder and the police
+    // station, and quiet and reverent (tipping his hat) at Sonya's.
+    const WALKER_MOODS = Object.freeze({
+      "moneylenders-residence": "nervous",
+      "police-station": "nervous",
+      "sonya-apartment": "reverent"
+    });
+    let footstepTimer = null;
+
+    function stopFootsteps() {
+      globalScope.clearInterval(footstepTimer);
+      footstepTimer = null;
+    }
+
+    function startFootsteps(intervalMs) {
+      stopFootsteps();
+      footstepTimer = globalScope.setInterval(() => {
+        const isVisible = elements.storyModeElement && !elements.storyModeElement.hidden;
+
+        if (!isVisible || !walkerElement || !walkerElement.classList.contains("is-walking")) {
+          stopFootsteps();
+          return;
+        }
+
+        if (soundEffects) {
+          soundEffects.step();
+        }
+      }, intervalMs);
+    }
+
     function resetStreetWalker() {
       if (!walkerElement) {
         return;
       }
+
+      const mood = WALKER_MOODS[getCurrentEvent().id] || "calm";
+      walkerElement.dataset.mood = mood;
 
       walkerElement.classList.add("is-resetting");
       walkerElement.classList.remove("is-walking", "is-waiting", "is-returning");
@@ -1311,10 +1578,12 @@
       const distance = street
         ? Math.max(0, street.clientWidth - walkerElement.offsetWidth * 1.3 - 12)
         : 0;
-      walkerElement.style.setProperty("--walk-duration", `${Math.max(4, distance / STREET_WALK_SPEED_PX_PER_S)}s`);
+      const speed = mood === "nervous" ? STREET_WALK_SPEED_PX_PER_S * 1.6 : STREET_WALK_SPEED_PX_PER_S;
+      walkerElement.style.setProperty("--walk-duration", `${Math.max(4, distance / speed)}s`);
 
       globalScope.requestAnimationFrame(() => {
         walkerElement.classList.add("is-walking");
+        startFootsteps(mood === "nervous" ? 300 : 450);
       });
     }
 
@@ -1323,6 +1592,7 @@
         if (transitionEvent.propertyName === "left" && walkerElement.classList.contains("is-walking")) {
           walkerElement.classList.remove("is-walking");
           walkerElement.classList.add("is-waiting");
+          stopFootsteps();
         }
       });
     }
@@ -1852,6 +2122,10 @@
       updateNavigationState();
       elements.storyPanelElement.classList.add("is-changing");
 
+      if (soundEffects) {
+        soundEffects.pageTurn();
+      }
+
       if (Number(nextEvent.soundLeadInMs) > 0) {
         audioController.primeStorySoundForEvent(nextEvent);
       }
@@ -2011,6 +2285,10 @@
       await wait(motionSafeDuration(STORY_REVEAL_DELAY_MS));
       await hideVeil();
 
+      if (typeof mapController.flushBuildingReveals === "function") {
+        mapController.flushBuildingReveals();
+      }
+
       elements.pageElement.classList.remove("is-transitioning");
       state.isBusy = false;
       updateNavigationState();
@@ -2019,7 +2297,11 @@
     function handleNext() {
       if (state.currentIndex === STORY_EVENTS.length - 1) {
         saveProgress(0);
-        returnToMap();
+        returnToMap().then(() => {
+          if (epilogueController) {
+            epilogueController.open();
+          }
+        });
         return;
       }
 
@@ -2099,6 +2381,10 @@
         elements.storyDetailsElement.addEventListener("toggle", () => {
           if (!elements.storyDetailsElement.hidden) {
             state.keepNotesOpen = elements.storyDetailsElement.open;
+          }
+
+          if (elements.storyDetailsElement.open && questController) {
+            questController.collect(state.currentIndex);
           }
         });
       }
@@ -2349,6 +2635,202 @@
         setActiveTab("map");
       }
     });
+  }
+
+  // The epilogue page (painting, closing quote, collected evidence) and the
+  // downloadable journey card.
+  function createEpilogueController(questController) {
+    const element = document.querySelector("[data-epilogue]");
+    const artElement = document.querySelector("[data-epilogue-art]");
+    const satchelElement = document.querySelector("[data-epilogue-satchel]");
+    const sealElement = document.querySelector("[data-epilogue-seal]");
+    const closeButton = document.querySelector("[data-epilogue-close]");
+    const downloadButton = document.querySelector("[data-epilogue-download]");
+
+    if (!element) {
+      return Object.freeze({ open() {} });
+    }
+
+    function render() {
+      if (artElement && !artElement.childElementCount && globalScope.EpilogueScene) {
+        artElement.innerHTML = globalScope.EpilogueScene.createEpilogueSvg();
+      }
+
+      const collected = questController.getCollected();
+      sealElement.hidden = !questController.isComplete();
+      satchelElement.replaceChildren(...STORY_EVENTS.map((storyEvent, index) => {
+        const item = document.createElement("figure");
+        const isCollected = collected.has(index);
+        item.className = `epilogue__item${isCollected ? " is-collected" : ""}`;
+        item.innerHTML = `${isCollected ? evidenceIconSvg(index) : '<span class="epilogue__item-missing" aria-hidden="true">?</span>'}<figcaption>${isCollected && storyEvent.evidence ? storyEvent.evidence.name : `Point ${index + 1}`}</figcaption>`;
+        return item;
+      }));
+    }
+
+    function handleKey(keyEvent) {
+      if (keyEvent.key === "Escape") {
+        close();
+      }
+    }
+
+    function open() {
+      render();
+      element.hidden = false;
+      globalScope.requestAnimationFrame(() => element.classList.add("is-visible"));
+      document.addEventListener("keydown", handleKey);
+      closeButton.focus({ preventScroll: true });
+      if (soundEffects) {
+        soundEffects.chime();
+      }
+    }
+
+    function close() {
+      element.classList.remove("is-visible");
+      document.removeEventListener("keydown", handleKey);
+      globalScope.setTimeout(() => {
+        element.hidden = true;
+      }, 400);
+    }
+
+    function loadSvgImage(svgMarkup, width, height) {
+      return new Promise((resolve, reject) => {
+        let markup = svgMarkup.replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" `);
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+      });
+    }
+
+    async function downloadJourneyCard() {
+      const width = 1200;
+      const height = 675;
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      const discovered = questController.getDiscovered();
+      const collected = questController.getCollected();
+      const phases = new Set(Array.from(discovered).map((index) => STORY_EVENTS[index].psychologyPhase));
+
+      try {
+        await Promise.all([
+          document.fonts.load('52px "IM Fell English SC"'),
+          document.fonts.load('24px "IM Fell English"')
+        ]);
+      } catch (error) {
+        // Fall back to whatever serif font is available.
+      }
+
+      // Parchment with an inked double frame
+      context.fillStyle = "#fbf6e8";
+      context.fillRect(0, 0, width, height);
+      context.strokeStyle = "#2a1c12";
+      context.lineWidth = 8;
+      context.strokeRect(20, 20, width - 40, height - 40);
+      context.lineWidth = 2;
+      context.strokeRect(36, 36, width - 72, height - 72);
+
+      try {
+        const art = await loadSvgImage(globalScope.EpilogueScene.createEpilogueSvg(), 900, 560);
+        context.save();
+        context.beginPath();
+        context.roundRect(660, 70, 480, 300, 16);
+        context.clip();
+        context.drawImage(art, 660, 70, 480, 300);
+        context.restore();
+        context.lineWidth = 4;
+        context.beginPath();
+        context.roundRect(660, 70, 480, 300, 16);
+        context.stroke();
+      } catch (error) {
+        // The card still works without the painting.
+      }
+
+      context.fillStyle = "#8a1c1c";
+      context.font = 'italic 26px "IM Fell English", Georgia, serif';
+      context.fillText("Преступление и наказание", 70, 100);
+      context.fillStyle = "#2a1c12";
+      context.font = '52px "IM Fell English SC", Georgia, serif';
+      context.fillText("I walked through the", 70, 170);
+      context.fillText("mind of Raskolnikov", 70, 228);
+      context.fillStyle = "#6b5640";
+      context.font = '24px "IM Fell English", Georgia, serif';
+      context.fillText("A literary quest through St. Petersburg, 1866", 70, 272);
+
+      const gemColors = {
+        isolation: ["#fff3b0", "#a68a1f"],
+        conflict: ["#ffd3a5", "#b8691f"],
+        rupture: ["#ffb3b3", "#b33a3a"],
+        separation: ["#bfdfff", "#3f78b3"],
+        confession: ["#ffffff", "#6b6b6b"]
+      };
+      Object.entries(gemColors).forEach(([phase, [fill, outline]], index) => {
+        const x = 90 + index * 56;
+        context.beginPath();
+        context.arc(x, 320, 18, 0, Math.PI * 2);
+        context.fillStyle = phases.has(phase) ? fill : "rgba(255,255,255,0.4)";
+        context.fill();
+        context.lineWidth = 3;
+        context.strokeStyle = outline;
+        context.stroke();
+      });
+
+      context.fillStyle = "#2a1c12";
+      context.font = '28px "IM Fell English", Georgia, serif';
+      context.fillText(`${discovered.size} of ${STORY_EVENTS.length} points discovered`, 70, 395);
+      context.fillText(`${collected.size} of ${STORY_EVENTS.length} pieces of evidence`, 70, 435);
+
+      const icons = await Promise.all(STORY_EVENTS.map((storyEvent, index) => (
+        collected.has(index) ? loadSvgImage(evidenceIconSvg(index), 64, 64).catch(() => null) : Promise.resolve(null)
+      )));
+      icons.forEach((icon, index) => {
+        const x = 70 + index * 82;
+        const y = 480;
+        context.lineWidth = 3;
+        context.strokeStyle = "#2a1c12";
+        context.fillStyle = icon ? "#fffdf6" : "rgba(92,64,38,0.08)";
+        context.beginPath();
+        context.roundRect(x, y, 70, 70, 12);
+        context.fill();
+        context.stroke();
+        if (icon) {
+          context.drawImage(icon, x + 7, y + 7, 56, 56);
+        } else {
+          context.fillStyle = "#6b5640";
+          context.font = '34px "IM Fell English", Georgia, serif';
+          context.fillText("?", x + 27, y + 47);
+        }
+      });
+
+      context.fillStyle = "#6b5640";
+      context.font = 'italic 22px "IM Fell English", Georgia, serif';
+      context.fillText("“They were renewed by love.”", 70, 610);
+
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          return;
+        }
+
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "raskolnikov-journey-card.png";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        globalScope.setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      }, "image/png");
+    }
+
+    closeButton.addEventListener("click", close);
+    downloadButton.addEventListener("click", () => {
+      downloadJourneyCard().catch(() => {
+        downloadButton.textContent = "Card unavailable in this browser";
+      });
+    });
+    questController.onEpilogueRequest(open);
+
+    return Object.freeze({ open, close });
   }
 
   // Cartoon wind: every so often a few swirls drift across the screen.
@@ -2751,8 +3233,29 @@
     const ambientAudioController = createAmbientAudioController(elements);
     const chapterCardController = createChapterCardController(elements);
     const abstractMapController = createAbstractMapController(elements);
-    const questController = createQuestController();
+    soundEffects = createSoundEffects(elements);
+    const questController = createQuestController({
+      onDiscover(index) {
+        if (typeof mapController.setBuildingDiscovered === "function") {
+          mapController.setBuildingDiscovered(index + 1, { animate: true });
+        }
+      }
+    });
+    const epilogueController = createEpilogueController(questController);
     createWindController();
+
+    if (typeof mapController.applyDiscoveredBuildings === "function") {
+      mapController.applyDiscoveredBuildings(
+        Array.from(questController.getDiscovered()).map((index) => index + 1)
+      );
+    }
+
+    globalScope.addEventListener("whale:surface", () => {
+      if (!elements.pageElement.classList.contains("is-story-mode")
+        && !elements.pageElement.classList.contains("is-intro-active")) {
+        soundEffects.splash();
+      }
+    });
     createThemeController(elements);
     const topTabController = createTopTabController(elements, mapController, abstractMapController);
     const storyController = createStoryController(
@@ -2762,7 +3265,8 @@
       chapterCardController,
       {
         abstractMapController,
-        questController
+        questController,
+        epilogueController
       }
     );
 
