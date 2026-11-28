@@ -460,30 +460,11 @@
 
   const EXTRA_MAP_LOCATIONS = Object.freeze([
     createMapLocation({
-      label: "Home",
-      modernAddress: "Mymensingh, Bangladesh",
-      lat: 24.7471,
-      lng: 90.4203,
-      markerType: "home",
-      markerCaption: "Moymenshing, Bangladesh",
-      showTooltip: false,
-      includeInInitialBounds: false
-    }),
-    createMapLocation({
-      label: "Columbia Lit Hum",
+      label: "Columbia Literature Humanities",
       modernAddress: "Columbia University, New York, NY 10027, United States",
       lat: 40.8075,
       lng: -73.9626,
       markerType: "institution",
-      includeInInitialBounds: false,
-      tooltipDirection: "right"
-    }),
-    createMapLocation({
-      label: "Detroit",
-      modernAddress: "Detroit, Michigan, United States",
-      lat: 42.3314,
-      lng: -83.0458,
-      markerType: "city",
       includeInInitialBounds: false,
       tooltipDirection: "right"
     })

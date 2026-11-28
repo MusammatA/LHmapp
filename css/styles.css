@@ -3890,3 +3890,125 @@ body {
 .leaflet-tile-pane {
   filter: grayscale(1) brightness(1.12) contrast(0.82);
 }
+
+/* ------------------------------------------------------------------ */
+/* Map labels, key and map buttons: same blue as the header (#B9D9EB)  */
+/* ------------------------------------------------------------------ */
+.map-page {
+  --header-blue: #b9d9eb;
+  --header-blue-hover: #a6cee4;
+  --header-blue-border: rgba(70, 120, 150, 0.45);
+  --header-blue-ink: #1b3644;
+}
+
+/* Each tab's number badge uses the exact fill color of its map dot */
+.leaflet-tooltip.location-label--story.phase-isolation { --dot-fill: #f0c53d; }
+.leaflet-tooltip.location-label--story.phase-conflict { --dot-fill: #ffb22e; }
+.leaflet-tooltip.location-label--story.phase-authorization { --dot-fill: #ff6d32; }
+.leaflet-tooltip.location-label--story.phase-rupture { --dot-fill: #ff2327; }
+.leaflet-tooltip.location-label--story.phase-separation { --dot-fill: #2590ff; }
+.leaflet-tooltip.location-label--story.phase-numbness { --dot-fill: #6f95bc; }
+.leaflet-tooltip.location-label--story.phase-confession,
+.leaflet-tooltip.location-label--story.phase-connection { --dot-fill: #e1b53c; }
+
+.map-page .leaflet-tooltip.location-label,
+.map-page .leaflet-tooltip.location-label--story[class*="phase-"],
+.map-page .leaflet-tooltip.location-label--story.location-label--visited,
+.map-page .leaflet-tooltip.location-label--story.location-label--visited[class*="phase-"] {
+  border-color: var(--header-blue-border);
+  background: var(--header-blue);
+  color: var(--header-blue-ink);
+  box-shadow: 0 8px 18px rgba(20, 50, 70, 0.2);
+}
+
+.map-page .leaflet-tooltip.location-label--interactive:hover,
+.map-page .leaflet-tooltip.location-label--story.location-label--active,
+.map-page .leaflet-tooltip.location-label--story.location-label--active[class*="phase-"],
+.map-page .leaflet-tooltip.location-label--auxiliary.location-label--active {
+  border-color: #2f6f93;
+  background: var(--header-blue-hover);
+  color: #0f2732;
+  box-shadow: 0 10px 22px rgba(20, 50, 70, 0.26), 0 0 0 2px rgba(47, 111, 147, 0.35);
+}
+
+.map-page .leaflet-tooltip.location-label--story.location-label--visited {
+  opacity: 0.78;
+}
+
+.map-page .leaflet-tooltip.location-label .location-label__index,
+.map-page .leaflet-tooltip.location-label--story[class*="phase-"] .location-label__index,
+.map-page .leaflet-tooltip.location-label--story.location-label--active[class*="phase-"] .location-label__index {
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background: var(--dot-fill, #ffffff);
+  color: #1d1d1d;
+}
+
+/* Key / legend */
+.map-page .psych-map-legend {
+  border-color: var(--header-blue-border);
+  background: var(--header-blue);
+  color: var(--header-blue-ink);
+  box-shadow: 0 14px 30px rgba(20, 50, 70, 0.22);
+}
+
+.map-page .psych-map-legend__toggle,
+.map-page .psych-map-legend__copy,
+.map-page .psych-map-legend__copy strong {
+  color: var(--header-blue-ink);
+}
+
+.map-page .psych-map-legend__toggle:hover {
+  color: #0f2732;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.map-page .psych-map-legend__summary,
+.map-page .psych-map-legend__symbols p {
+  color: #33525f;
+}
+
+.map-page .psych-map-legend__symbols {
+  border-top-color: rgba(27, 54, 68, 0.2);
+}
+
+/* Zoom Out and Start buttons */
+.map-page .map-action,
+.map-page .story-launch,
+.map-page .map-action--secondary {
+  border-color: var(--header-blue-border);
+  background: var(--header-blue);
+  color: var(--header-blue-ink);
+  box-shadow: 0 12px 26px rgba(20, 50, 70, 0.24);
+}
+
+.map-page .map-action:hover,
+.map-page .story-launch:hover,
+.map-page .map-action--secondary:hover {
+  border-color: #2f6f93;
+  background: var(--header-blue-hover);
+}
+
+.map-page .map-action::before,
+.map-page .story-launch::before {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.map-page .map-action__label,
+.map-page .story-launch__label {
+  text-shadow: none;
+}
+
+/* Columbia Literature Humanities: red location pin */
+.map-marker--red-pin {
+  display: block;
+  width: 36px;
+  height: 48px;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3));
+  animation: auxiliary-pin-bob 3.5s ease-in-out infinite;
+}
+
+.map-marker--red-pin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

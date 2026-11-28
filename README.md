@@ -58,7 +58,7 @@ Leaflet is loaded from a CDN, so the map requires an internet connection.
 - The user lands on an intro overlay over the map
 - After clicking to enter, the map becomes interactive
 - Numbered red markers represent story-linked locations
-- Special markers also appear for `Home`, `Columbia Lit Hum`, and `Detroit`
+- A red pin marker also appears for `Columbia Literature Humanities`
 - Clicking a numbered story marker opens the slideshow at that scene
 
 ### Story Mode
