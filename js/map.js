@@ -4,6 +4,7 @@
   const TILE_LAYER_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
   const TILE_LAYER_ATTRIBUTION = "&copy; OpenStreetMap contributors";
   const STORY_MARKER_FOCUS_ZOOM = 15;
+  const COMPACT_LABEL_MAX_ZOOM = 14;
   const GLOBAL_MAP_MAX_ZOOM = 3;
   const STORY_MARKER_OPEN_DELAY_MS = 420;
   const STORY_MARKER_PULSE_MS = 1650;
@@ -761,7 +762,9 @@
 
       this.map.on("zoomend", () => {
         this.updatePsychPhaseLabelVisibility();
+        this.updateLabelDensity();
       });
+      this.updateLabelDensity();
 
       const initialBounds = bounds.length
         ? bounds
@@ -773,6 +776,16 @@
           maxZoom: 12
         });
       }
+    }
+
+    // When zoomed out, story labels shrink to their number badge so they stop
+    // overlapping; hovering (or zooming in) shows the full place name.
+    updateLabelDensity() {
+      if (!this.map || !this.mapElement) {
+        return;
+      }
+
+      this.mapElement.classList.toggle("is-labels-compact", this.map.getZoom() < COMPACT_LABEL_MAX_ZOOM);
     }
 
     ensureStoryPathPane() {
@@ -1000,6 +1013,7 @@
         syncPhaseClassName(record.tooltipElement, phaseName);
         record.tooltipElement.classList.toggle("location-label--visited", isVisited);
         record.tooltipElement.classList.toggle("location-label--active", isActive);
+        record.tooltipElement.classList.toggle("location-label--hovered", Boolean(record.isHovered));
       }
     }
 

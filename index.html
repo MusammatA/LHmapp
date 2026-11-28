@@ -8,7 +8,7 @@
     content="An interactive map and narrative slideshow tracing Raskolnikov's psychology through Crime and Punishment."
   >
   <title>Through the Mind of Raskolnikov</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261128c">
+  <link rel="stylesheet" href="css/styles.css?v=20261128d">
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -85,13 +85,15 @@
             This website can be explored in two ways: as a guided story and as a map. For the full experience, turn your volume up before you begin.
           </p>
           <ul class="info-drawer__list">
-            <li>Click <strong>Start</strong> to enter the narrative slideshow from the beginning, or click any numbered map marker to jump directly to that scene.</li>
-            <li>Click <strong>Zoom Out</strong> to reveal all mapped locations, including the extra global markers outside St. Petersburg.</li>
+            <li>Click <strong>Start</strong> to enter the narrative slideshow from the beginning, or click any numbered map marker to jump directly to that scene. If you leave partway, the button changes to <strong>Continue</strong> so you can pick up where you stopped.</li>
+            <li>When the map is zoomed out, labels show only their number; hover over one (or zoom in) to see the place name.</li>
+            <li>Click <strong>Zoom Out</strong> to reveal all mapped locations, including the Columbia Literature Humanities pin.</li>
             <li>Use the top tabs to switch between <strong>Map</strong>, <strong>Abstract Map</strong>, <strong>User Guide</strong>, <strong>Works Cited</strong>, <strong>About Developer</strong>, and <strong>Settings</strong>.</li>
             <li>The <strong>Abstract Map</strong> shows the same events as a horizontal psychological timeline; click any node to open that story moment.</li>
-            <li>Use <strong>Next</strong>, <strong>Back</strong>, and <strong>Exit</strong> to move through or leave story mode at any time.</li>
-            <li>Each slide opens with its main media first; use the media gallery beneath it to view additional images or video.</li>
-            <li>Open <strong>Read Quote &amp; Analysis</strong> to expand the literary evidence and interpretation for that scene, then scroll inside the reading box to see the full text.</li>
+            <li>Use <strong>Next</strong>, <strong>Back</strong>, and <strong>Exit</strong> to move through or leave story mode at any time, or click a numbered dot between Back and Next to jump straight to any point. Keyboard: <strong>]</strong> or Page Down for next, <strong>[</strong> or Page Up for back, <strong>Esc</strong> to exit.</li>
+            <li>Use the <strong>&#8249; &#8250;</strong> arrows on the sides of the photo (or the left/right arrow keys, or swipe on a phone) to switch between the two photos for each point.</li>
+            <li>The <strong>Sound</strong> button at the top of story mode turns the audio on or off without leaving the story.</li>
+            <li>Open <strong>Read Quote &amp; Analysis</strong> to expand the literary evidence and interpretation for that scene, then scroll inside the reading box to see the full text. Once opened, it stays open as you move to the next point.</li>
             <li>The numbered markers and connecting path track Raskolnikov’s progression through the story. Solid markers are unvisited, faded markers have already been passed, and pulsing markers show the current location.</li>
             <li>Open <strong>Settings</strong> to turn site audio on or off, adjust the volume, and change the visual theme.</li>
           </ul>
@@ -212,6 +214,17 @@
       </div>
     </section>
 
+    <section class="welcome-tip" data-welcome-tip hidden role="dialog" aria-modal="false" aria-labelledby="welcome-tip-title">
+      <h2 class="welcome-tip__title" id="welcome-tip-title">How to explore</h2>
+      <ol class="welcome-tip__list">
+        <li>Press <strong>Start</strong> (bottom right) for the guided story, point by point.</li>
+        <li>Or click any <strong>numbered label</strong> on the map to read that scene.</li>
+        <li>In the story, use the <strong>&#8249; &#8250;</strong> arrows to see both photos, and open <strong>Read Quote &amp; Analysis</strong> for the passage.</li>
+        <li>The <strong>Abstract Map</strong> tab shows the whole journey as a timeline.</li>
+      </ol>
+      <button class="welcome-tip__close" type="button" data-welcome-tip-close>Got it</button>
+    </section>
+
     <div class="story-veil" data-story-veil hidden></div>
 
     <section class="chapter-card" data-chapter-card hidden aria-live="polite">
@@ -238,6 +251,10 @@
           <p class="story-panel__count" data-story-count>1 / 13</p>
           <div class="story-panel__meta-actions">
             <p class="story-panel__phase" data-story-phase>Before the Murder</p>
+            <button class="story-panel__sound" type="button" data-story-sound aria-pressed="true">
+              <span aria-hidden="true" data-story-sound-icon>&#128266;</span>
+              <span data-story-sound-label>Sound On</span>
+            </button>
             <button class="story-panel__exit" type="button" data-story-exit>
               Exit
             </button>
@@ -336,6 +353,7 @@
           <button class="story-button story-button--ghost" type="button" data-story-back>
             Back
           </button>
+          <nav class="story-jump" data-story-jump aria-label="Jump to a point in the story"></nav>
           <button class="story-button" type="button" data-story-next>
             Next
           </button>
@@ -363,8 +381,8 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
   ></script>
-  <script defer src="js/data.js?v=20261128c"></script>
-  <script defer src="js/map.js?v=20261128c"></script>
-  <script defer src="js/app.js?v=20261128c"></script>
+  <script defer src="js/data.js?v=20261128d"></script>
+  <script defer src="js/map.js?v=20261128d"></script>
+  <script defer src="js/app.js?v=20261128d"></script>
 </body>
 </html>

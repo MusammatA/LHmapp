@@ -13,6 +13,7 @@
   const RESET_VISITED_ON_GUIDED_REPLAY = false;
   const MAP_AMBIENT_SOUND_PATH = "Wind Sound SOUND EFFECT - No Copyright[Download Free].mp3";
   const AMBIENT_AUDIO_SESSION_KEY = "geography-of-guilt.ambient-muted.v2";
+  const STORY_PROGRESS_KEY = "geography-of-guilt.story-progress.v1";
   const STORY_AUDIO_VOLUME_SESSION_KEY = "geography-of-guilt.story-volume.v2";
   const STORY_ENTRY_MODE = Object.freeze({
     guided: "guided",
@@ -247,6 +248,10 @@
       storyMediaVideoElement: document.querySelector("[data-story-media-video]"),
       storyMediaGalleryElement: document.querySelector("[data-story-media-gallery]"),
       storyMediaPrevButton: document.querySelector("[data-story-media-prev]"),
+      storyJumpElement: document.querySelector("[data-story-jump]"),
+      storySoundButton: document.querySelector("[data-story-sound]"),
+      storySoundIconElement: document.querySelector("[data-story-sound-icon]"),
+      storySoundLabelElement: document.querySelector("[data-story-sound-label]"),
       storyMediaNextButton: document.querySelector("[data-story-media-next]"),
       storyMediaCounterElement: document.querySelector("[data-story-media-counter]"),
       storyMediaFallbackElement: document.querySelector("[data-story-media-fallback]"),
@@ -1119,8 +1124,69 @@
       entryMode: STORY_ENTRY_MODE.guided,
       mediaItems: [],
       activeMediaIndex: 0,
-      mediaRequestToken: 0
+      mediaRequestToken: 0,
+      keepNotesOpen: false,
+      jumpButtons: []
     };
+
+    // Remember the last slide read so the Start button can offer "Continue".
+    function readSavedProgress() {
+      try {
+        const value = Number(globalScope.localStorage.getItem(STORY_PROGRESS_KEY));
+        return Number.isInteger(value) && value > 0 && value < STORY_EVENTS.length ? value : 0;
+      } catch (error) {
+        return 0;
+      }
+    }
+
+    function saveProgress(index) {
+      try {
+        if (index > 0) {
+          globalScope.localStorage.setItem(STORY_PROGRESS_KEY, String(index));
+        } else {
+          globalScope.localStorage.removeItem(STORY_PROGRESS_KEY);
+        }
+      } catch (error) {
+        // Storage can be unavailable (private mode); progress is optional.
+      }
+    }
+
+    // Row of numbered dots, one per point, coloured by phase.
+    function buildJumpBar() {
+      if (!elements.storyJumpElement) {
+        return;
+      }
+
+      elements.storyJumpElement.replaceChildren();
+      state.jumpButtons = STORY_EVENTS.map((storyEvent, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `story-jump__dot phase-${storyEvent.psychologyPhase || "isolation"}`;
+        button.textContent = String(index + 1);
+        button.title = `${index + 1}. ${storyEvent.locationName}`;
+        button.setAttribute("aria-label", `Go to point ${index + 1}: ${storyEvent.locationName}`);
+        button.addEventListener("click", () => {
+          if (!state.isBusy && index !== state.currentIndex) {
+            transitionSlide(index);
+          }
+        });
+        elements.storyJumpElement.append(button);
+        return button;
+      });
+    }
+
+    function updateJumpBar() {
+      state.jumpButtons.forEach((button, index) => {
+        const isCurrent = index === state.currentIndex;
+        button.classList.toggle("is-current", isCurrent);
+        button.disabled = state.isBusy;
+        if (isCurrent) {
+          button.setAttribute("aria-current", "step");
+        } else {
+          button.removeAttribute("aria-current");
+        }
+      });
+    }
 
     function normalizeStoryIndex(index) {
       if (!Number.isInteger(index)) {
@@ -1158,6 +1224,13 @@
 
     function updateLaunchLabel() {
       if (!elements.launchLabelElement) {
+        return;
+      }
+
+      const savedIndex = readSavedProgress();
+
+      if (savedIndex > 0) {
+        elements.launchLabelElement.textContent = `Continue · ${savedIndex + 1}/${STORY_EVENTS.length}`;
         return;
       }
 
@@ -1206,6 +1279,7 @@
       elements.storyBackButton.disabled = state.isBusy || isFirstSlide;
       elements.storyNextButton.disabled = state.isBusy;
       elements.storyNextButton.textContent = isLastSlide ? "Finish" : "Next";
+      updateJumpBar();
     }
 
     function setStagePresentation(type, source = "") {
@@ -1376,7 +1450,7 @@
           showMediaFallback();
         };
 
-        elements.storyMediaImageElement.alt = `${getCurrentEvent().locationName} media`;
+        elements.storyMediaImageElement.alt = `${item.label} image for ${getCurrentEvent().locationName}`;
         elements.storyMediaImageElement.src = item.src;
         return;
       }
@@ -1420,7 +1494,8 @@
         return;
       }
 
-      elements.storyDetailsElement.open = false;
+      // Keep the tab the way the reader last left it (open stays open).
+      elements.storyDetailsElement.open = state.keepNotesOpen && hasExpandableContent;
       elements.storyDetailsElement.hidden = !hasExpandableContent;
 
       if (!hasExpandableContent) {
@@ -1539,6 +1614,10 @@
       renderMedia(event);
       resetStoryScrollPositions();
       globalScope.requestAnimationFrame(refreshReadingBox);
+
+      if (elements.pageElement.classList.contains("is-story-mode")) {
+        saveProgress(state.currentIndex);
+      }
 
       if (syncMapState) {
         syncMapStoryState({
@@ -1734,6 +1813,7 @@
 
     function handleNext() {
       if (state.currentIndex === STORY_EVENTS.length - 1) {
+        saveProgress(0);
         returnToMap();
         return;
       }
@@ -1796,7 +1876,7 @@
 
       elements.launchButton.addEventListener("click", () => {
         audioController.armFromInteraction();
-        openStoryAtSlide(0, STORY_ENTRY_MODE.guided);
+        openStoryAtSlide(readSavedProgress(), STORY_ENTRY_MODE.guided);
       });
       if (elements.zoomOutButton) {
         elements.zoomOutButton.addEventListener("click", () => {
@@ -1807,6 +1887,92 @@
       if (elements.storyReadingBoxElement) {
         elements.storyReadingBoxElement.addEventListener("scroll", updateReadingMoreHint, { passive: true });
       }
+
+      buildJumpBar();
+
+      if (elements.storyDetailsElement) {
+        elements.storyDetailsElement.addEventListener("toggle", () => {
+          if (!elements.storyDetailsElement.hidden) {
+            state.keepNotesOpen = elements.storyDetailsElement.open;
+          }
+        });
+      }
+
+      // Story-mode sound button mirrors the Settings sound toggle.
+      if (elements.storySoundButton && elements.ambientToggleButton) {
+        const syncSoundButton = () => {
+          const isOn = elements.ambientToggleButton.getAttribute("aria-pressed") !== "false";
+          elements.storySoundButton.setAttribute("aria-pressed", String(isOn));
+          elements.storySoundButton.classList.toggle("is-muted", !isOn);
+          if (elements.storySoundIconElement) {
+            elements.storySoundIconElement.textContent = isOn ? "\u{1F50A}" : "\u{1F507}";
+          }
+          if (elements.storySoundLabelElement) {
+            elements.storySoundLabelElement.textContent = isOn ? "Sound On" : "Sound Off";
+          }
+        };
+
+        elements.storySoundButton.addEventListener("click", () => {
+          elements.ambientToggleButton.click();
+          syncSoundButton();
+        });
+
+        new MutationObserver(syncSoundButton).observe(elements.ambientToggleButton, {
+          attributes: true,
+          attributeFilter: ["aria-pressed"]
+        });
+        syncSoundButton();
+      }
+
+      // Swipe left/right on the photo to flip between the two photos.
+      if (elements.storyMediaFrameElement) {
+        let touchStartX = null;
+        let touchStartY = null;
+
+        elements.storyMediaFrameElement.addEventListener("touchstart", (touchEvent) => {
+          const touch = touchEvent.touches[0];
+          touchStartX = touch.clientX;
+          touchStartY = touch.clientY;
+        }, { passive: true });
+
+        elements.storyMediaFrameElement.addEventListener("touchend", (touchEvent) => {
+          if (touchStartX === null) {
+            return;
+          }
+
+          const touch = touchEvent.changedTouches[0];
+          const deltaX = touch.clientX - touchStartX;
+          const deltaY = touch.clientY - touchStartY;
+          touchStartX = null;
+
+          if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+            stepMedia(deltaX < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+      }
+
+      // Keyboard: [ / PageUp = previous point, ] / PageDown = next point, Esc = exit.
+      document.addEventListener("keydown", (keyEvent) => {
+        if (!elements.storyModeElement || elements.storyModeElement.hidden || state.isBusy) {
+          return;
+        }
+
+        const target = keyEvent.target;
+        if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+          return;
+        }
+
+        if (keyEvent.key === "]" || keyEvent.key === "PageDown") {
+          keyEvent.preventDefault();
+          handleNext();
+        } else if (keyEvent.key === "[" || keyEvent.key === "PageUp") {
+          keyEvent.preventDefault();
+          handleBack();
+        } else if (keyEvent.key === "Escape") {
+          keyEvent.preventDefault();
+          returnToMap();
+        }
+      });
 
       if (elements.storyDetailsElement) {
         elements.storyDetailsElement.addEventListener("toggle", () => {
@@ -1980,6 +2146,59 @@
     });
   }
 
+  // One-time "How to explore" card shown the first time someone reaches the map.
+  function showWelcomeTip() {
+    const tipElement = document.querySelector("[data-welcome-tip]");
+    const closeButton = document.querySelector("[data-welcome-tip-close]");
+    const storageKey = "geography-of-guilt.welcome-tip-seen.v1";
+
+    if (!tipElement || !closeButton) {
+      return;
+    }
+
+    try {
+      if (globalScope.localStorage.getItem(storageKey)) {
+        return;
+      }
+    } catch (error) {
+      // Without storage the tip simply shows each visit.
+    }
+
+    function closeTip() {
+      tipElement.classList.remove("is-visible");
+      globalScope.setTimeout(() => {
+        tipElement.hidden = true;
+      }, 250);
+      try {
+        globalScope.localStorage.setItem(storageKey, "1");
+      } catch (error) {
+        // Ignore storage errors.
+      }
+      document.removeEventListener("keydown", handleKey);
+    }
+
+    function handleKey(keyEvent) {
+      if (keyEvent.key === "Escape") {
+        closeTip();
+      }
+    }
+
+    tipElement.hidden = false;
+    globalScope.requestAnimationFrame(() => tipElement.classList.add("is-visible"));
+    closeButton.addEventListener("click", closeTip, { once: true });
+    document.addEventListener("keydown", handleKey);
+
+    // Starting the story also dismisses the tip.
+    const launchButton = document.querySelector("[data-story-launch]");
+    if (launchButton) {
+      launchButton.addEventListener("click", () => {
+        if (!tipElement.hidden) {
+          closeTip();
+        }
+      }, { once: true });
+    }
+  }
+
   function createIntroController(elements, mapController, audioController) {
     if (!elements.introElement || !elements.pageElement) {
       if (elements.launchButton) {
@@ -2024,6 +2243,7 @@
 
       mapController.setInteractivity(true);
       audioController.setAmbientMode("map");
+      showWelcomeTip();
     }
 
     function beginIntroDismissal() {
