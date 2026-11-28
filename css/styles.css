@@ -4454,3 +4454,175 @@ body {
   font-size: 1.9em;
   line-height: 1;
 }
+
+/* ------------------------------------------------------------------ */
+/* Always-visible scroll bars in story mode.                           */
+/* macOS hides overlay scroll bars, which made long text look cut off. */
+/* Chrome/Safari only draw the custom (always-on) bar when the standard */
+/* scrollbar-width / scrollbar-color properties are left at "auto".     */
+/* ------------------------------------------------------------------ */
+.map-page .story-mode .story-panel__body,
+.map-page .story-mode .story-panel__reading-box {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+.map-page .story-mode .story-panel__body::-webkit-scrollbar,
+.map-page .story-mode .story-panel__reading-box::-webkit-scrollbar {
+  -webkit-appearance: none;
+  width: 14px;
+}
+
+.map-page .story-mode .story-panel__body::-webkit-scrollbar-track,
+.map-page .story-mode .story-panel__reading-box::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: rgba(92, 64, 38, 0.12);
+}
+
+.map-page .story-mode .story-panel__body::-webkit-scrollbar-thumb,
+.map-page .story-mode .story-panel__reading-box::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgba(92, 64, 38, 0.72);
+  background-clip: padding-box;
+}
+
+.map-page .story-mode .story-panel__body::-webkit-scrollbar-thumb:hover,
+.map-page .story-mode .story-panel__reading-box::-webkit-scrollbar-thumb:hover {
+  background: rgba(60, 40, 22, 0.9);
+  background-clip: padding-box;
+}
+
+/* Firefox has no ::-webkit-scrollbar; give it a coloured, wide bar instead */
+@supports not selector(::-webkit-scrollbar) {
+  .map-page .story-mode .story-panel__body,
+  .map-page .story-mode .story-panel__reading-box {
+    scrollbar-width: auto;
+    scrollbar-color: rgba(92, 64, 38, 0.72) rgba(92, 64, 38, 0.12);
+  }
+}
+
+/* "More below" hint: a soft fade + label at the bottom of the reading box
+   while there is still text to scroll to (toggled by app.js). */
+.map-page .story-mode .story-panel__details-body {
+  position: relative;
+}
+
+.story-panel__more-hint {
+  position: absolute;
+  right: 26px;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 64px;
+  padding-bottom: 8px;
+  background: linear-gradient(180deg, rgba(253, 249, 238, 0), rgba(253, 249, 238, 0.97) 70%);
+  color: var(--story-phase-accent, #6b5230);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-variant-caps: all-small-caps;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.story-panel__details-body.has-more .story-panel__more-hint {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Crisp photos: never stretch an image past its real size, no zoom    */
+/* drift, and no blurred copy behind it.                               */
+/* ------------------------------------------------------------------ */
+.map-page .story-mode .story-panel__media-asset {
+  object-fit: scale-down;
+}
+
+.map-page .story-mode .story-panel__media-stage[data-stage-media="image"] .story-panel__media-asset:not([hidden]) {
+  animation: none;
+}
+
+.map-page .story-mode .story-panel__media-stage[data-stage-media="image"] .story-panel__media-asset.is-entering:not([hidden]) {
+  animation: story-photo-fade 320ms ease both;
+}
+
+.map-page .story-mode .story-panel__media-stage::before,
+.map-page .story-mode .story-panel__media-stage::after {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Map dots, label badges and key: same colours as the Abstract Map    */
+/* ------------------------------------------------------------------ */
+/* Visited dots just fade; no darkening filter, so white stays white. */
+.map-page .story-marker-dot.is-visited {
+  filter: none;
+  opacity: 0.6;
+}
+
+.map-page .story-marker-dot.is-active {
+  filter: drop-shadow(0 0 6px rgba(42, 28, 18, 0.45));
+}
+
+.map-page .story-marker-dot.phase-isolation,
+.map-page .leaflet-tooltip.location-label--story.phase-isolation,
+.map-page .psych-map-legend__swatch.phase-isolation { --dot-fill: #fff3b0; --dot-outline: #a68a1f; }
+
+.map-page .story-marker-dot.phase-conflict,
+.map-page .story-marker-dot.phase-authorization,
+.map-page .leaflet-tooltip.location-label--story.phase-conflict,
+.map-page .leaflet-tooltip.location-label--story.phase-authorization,
+.map-page .psych-map-legend__swatch.phase-conflict { --dot-fill: #ffd3a5; --dot-outline: #b8691f; }
+
+.map-page .story-marker-dot.phase-rupture,
+.map-page .leaflet-tooltip.location-label--story.phase-rupture,
+.map-page .psych-map-legend__swatch.phase-rupture { --dot-fill: #ffb3b3; --dot-outline: #b33a3a; }
+
+.map-page .story-marker-dot.phase-separation,
+.map-page .story-marker-dot.phase-numbness,
+.map-page .leaflet-tooltip.location-label--story.phase-separation,
+.map-page .leaflet-tooltip.location-label--story.phase-numbness,
+.map-page .psych-map-legend__swatch.phase-separation { --dot-fill: #bfdfff; --dot-outline: #3f78b3; }
+
+.map-page .story-marker-dot.phase-confession,
+.map-page .story-marker-dot.phase-connection,
+.map-page .leaflet-tooltip.location-label--story.phase-confession,
+.map-page .leaflet-tooltip.location-label--story.phase-connection,
+.map-page .psych-map-legend__swatch.phase-confession { --dot-fill: #ffffff; --dot-outline: #6b6b6b; }
+
+.map-page .leaflet-tooltip.location-label--story[class*="phase-"] .location-label__index {
+  border: 1.5px solid var(--dot-outline, rgba(0, 0, 0, 0.3));
+  background: var(--dot-fill, #ffffff);
+  color: #1d1d1d;
+}
+
+.map-page .psych-map-legend__swatch {
+  border: 2px solid var(--dot-outline, rgba(0, 0, 0, 0.3));
+  background: var(--dot-fill, #ffffff);
+  box-shadow: none;
+}
+
+.map-page .psych-map-legend__copy strong {
+  color: var(--header-blue-ink, #1b3644);
+}
+
+/* Marker-state examples in the key */
+.map-page .psych-map-legend__marker {
+  border: 2px solid #b33a3a;
+  background: #ffb3b3;
+  box-shadow: none;
+}
+
+.map-page .psych-map-legend__marker--faded {
+  opacity: 0.6;
+}
+
+.map-page .psych-map-legend__marker--pulse {
+  border-color: #2a1c12;
+  box-shadow: 0 0 0 3px rgba(42, 28, 18, 0.2);
+}

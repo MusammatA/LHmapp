@@ -1459,6 +1459,19 @@
       elements.storySourceLinkElement.removeAttribute("href");
     }
 
+    // Show the "Scroll for more" hint while the reading box has text below.
+    function updateReadingMoreHint() {
+      const box = elements.storyReadingBoxElement;
+      const body = elements.storyDetailsBodyElement;
+
+      if (!box || !body) {
+        return;
+      }
+
+      const hasMore = box.scrollHeight - box.clientHeight - box.scrollTop > 8;
+      body.classList.toggle("has-more", Boolean(elements.storyDetailsElement?.open) && hasMore);
+    }
+
     // Reset every internal scroll region when a slide changes so later slides
     // cannot inherit an old scroll offset and appear partially blank.
     function resetStoryScrollPositions() {
@@ -1755,6 +1768,18 @@
           mapController.zoomOutToAllLocations();
         });
       }
+      if (elements.storyReadingBoxElement) {
+        elements.storyReadingBoxElement.addEventListener("scroll", updateReadingMoreHint, { passive: true });
+      }
+
+      if (elements.storyDetailsElement) {
+        elements.storyDetailsElement.addEventListener("toggle", () => {
+          globalScope.requestAnimationFrame(updateReadingMoreHint);
+        });
+      }
+
+      globalScope.addEventListener("resize", updateReadingMoreHint);
+
       elements.storyExitButton.addEventListener("click", returnToMap);
       elements.storyNextButton.addEventListener("click", handleNext);
       elements.storyBackButton.addEventListener("click", handleBack);

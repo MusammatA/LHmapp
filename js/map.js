@@ -36,27 +36,27 @@
   const PSYCHOLOGICAL_LEGEND_ITEMS = Object.freeze([
     Object.freeze({
       phase: "isolation",
-      label: "Yellow / Ochre",
+      label: "Light Yellow",
       description: "Isolation and thought forming"
     }),
     Object.freeze({
       phase: "conflict",
-      label: "Orange",
+      label: "Light Orange",
       description: "Conflict between empathy and theory"
     }),
     Object.freeze({
       phase: "rupture",
-      label: "Red",
+      label: "Light Red",
       description: "Murder / rupture"
     }),
     Object.freeze({
       phase: "separation",
-      label: "Blue",
+      label: "Light Blue",
       description: "Separation after the crime"
     }),
     Object.freeze({
       phase: "confession",
-      label: "Gold",
+      label: "White",
       description: "Confession"
     })
   ]);
@@ -503,6 +503,34 @@
     return [location.lat, location.lng];
   }
 
+  // Map dots use the same colours as the Abstract Map, with a darker outline
+  // of the same hue so light dots stay visible on the white basemap.
+  const ABSTRACT_DOT_COLORS = Object.freeze({
+    isolation: Object.freeze({ fill: "#fff3b0", outline: "#a68a1f" }),
+    conflict: Object.freeze({ fill: "#ffd3a5", outline: "#b8691f" }),
+    authorization: Object.freeze({ fill: "#ffd3a5", outline: "#b8691f" }),
+    rupture: Object.freeze({ fill: "#ffb3b3", outline: "#b33a3a" }),
+    separation: Object.freeze({ fill: "#bfdfff", outline: "#3f78b3" }),
+    numbness: Object.freeze({ fill: "#bfdfff", outline: "#3f78b3" }),
+    confession: Object.freeze({ fill: "#ffffff", outline: "#6b6b6b" }),
+    connection: Object.freeze({ fill: "#ffffff", outline: "#6b6b6b" })
+  });
+
+  function getStoryDotStyle(phaseName, state) {
+    const baseStyle = getPsychologyPhaseMeta(phaseName).marker[state]
+      || getPsychologyPhaseMeta(phaseName).marker.default;
+    const colors = ABSTRACT_DOT_COLORS[phaseName] || ABSTRACT_DOT_COLORS.isolation;
+
+    return {
+      ...baseStyle,
+      fillColor: colors.fill,
+      color: state === "active" ? "#2a1c12" : colors.outline,
+      weight: state === "active" ? 3.4 : 2.4,
+      fillOpacity: state === "visited" ? 0.6 : 1,
+      opacity: state === "visited" ? 0.7 : 1
+    };
+  }
+
   function getPsychologyPhaseMeta(phaseName) {
     return PSYCHOLOGY_PHASE_META[phaseName] || PSYCHOLOGY_PHASE_META.isolation;
   }
@@ -768,7 +796,7 @@
       if (location.markerType === "story") {
         const phaseName = location.psychologyPhase || "isolation";
         return globalScope.L.circleMarker(toLatLng(location), {
-          ...getPsychologyPhaseMeta(phaseName).marker.default,
+          ...getStoryDotStyle(phaseName, "default"),
           className: "story-marker-dot"
         }).addTo(this.map);
       }
@@ -935,14 +963,14 @@
       );
 
       if (isActive) {
-        return phaseMeta.marker.active;
+        return getStoryDotStyle(phaseName, "active");
       }
 
       if (record.isHovered) {
-        return phaseMeta.marker.hover;
+        return getStoryDotStyle(phaseName, "hover");
       }
 
-      return isVisited ? phaseMeta.marker.visited : phaseMeta.marker.default;
+      return getStoryDotStyle(phaseName, isVisited ? "visited" : "default");
     }
 
     applyStoryMarkerVisualState(record) {
