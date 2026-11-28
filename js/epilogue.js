@@ -108,6 +108,27 @@
     return `<g stroke="${color}" stroke-width="1.3" fill="none" stroke-linecap="round">${marks.join("")}</g>`;
   }
 
+  // Russian folk embroidery: a band of small diamonds with dots between, and
+  // optional zigzag borders, instead of plain crosses.
+  function folkBand(x1, x2, y, { diamond = "#b3302a", dot = "#2a1c12", border = "#b3302a", size = 3, zigzag = true } = {}) {
+    const parts = [];
+    for (let x = x1 + size; x <= x2 - size; x += size * 3) {
+      parts.push(`<path d="M${x} ${y - size} L${x + size} ${y} L${x} ${y + size} L${x - size} ${y} Z" fill="${diamond}"/>`);
+      parts.push(`<circle cx="${x + size * 1.5}" cy="${y}" r="${(size * 0.32).toFixed(2)}" fill="${dot}"/>`);
+    }
+    if (zigzag) {
+      let top = `M${x1} ${y - size * 1.9}`;
+      let bottom = `M${x1} ${y + size * 1.9}`;
+      for (let x = x1; x < x2; x += size * 1.5) {
+        const up = ((x - x1) / (size * 1.5)) % 2 === 0;
+        top += ` L${(x + size * 1.5).toFixed(1)} ${(y - size * (up ? 1.4 : 1.9)).toFixed(1)}`;
+        bottom += ` L${(x + size * 1.5).toFixed(1)} ${(y + size * (up ? 1.4 : 1.9)).toFixed(1)}`;
+      }
+      parts.push(`<path d="${top} ${bottom}" fill="none" stroke="${border}" stroke-width="0.8"/>`);
+    }
+    return `<g stroke="none">${parts.join("")}</g>`;
+  }
+
   // ---------- Landscape details ----------
   function orthodoxCross(x, topY, size, color = "#d9a63a") {
     const h = size;
@@ -304,8 +325,10 @@
     const groups = [[], [], []];
 
     for (let lock = 0; lock < 7; lock += 1) {
-      const sx = 500 + lock * 1.6;
-      const sy = 292 + lock * 3.4;
+      // start points spread around the back of her head (top to nape)
+      const angle = -1.2 + lock * 0.36;
+      const sx = 488 + Math.cos(angle) * 13 + 4;
+      const sy = 296 + Math.sin(angle) * 15;
       const reach = 128 - lock * 9 + random() * 10;
       const sag = 10 + lock * 5;
       const lift = 8 - lock * 1.5;
@@ -342,8 +365,10 @@
 
   function raskolnikovLower() {
     return `
-      <!-- neck (shows between collar and hair) -->
-      <path d="M401 262 C401 254 425 254 425 262 L427 300 L399 300 Z" fill="#d9b48e"/>
+      <!-- neck: tapered, shaded under the hairline -->
+      <path d="M403 270 C403 266 423 266 423 270 C424 282 426 292 429 299 L397 299 C400 292 402 282 403 270 Z" fill="#dcb892"/>
+      <path d="M404 274 C410 279 416 279 422 274" fill="none" stroke="#b98f68" stroke-width="2.4" opacity="0.6"/>
+      <path d="M413 280 V296" fill="none" stroke="#c9a27c" stroke-width="1"/>
       <!-- loose dark trousers, seated -->
       <path d="M338 446 C334 424 350 410 372 408 L458 408 C474 414 482 430 478 448 C440 460 372 460 338 446 Z" fill="url(#ep-trousers)"/>
       <path d="M368 418 C372 432 368 446 362 456 M444 416 C448 430 452 444 458 454" fill="none" stroke="#283040" stroke-width="1.4"/>
@@ -409,54 +434,104 @@
                C352 438 350 439 347 438 Z" fill="url(#ep-shirt)"/>
       <!-- the arm's inner edge and fabric folds (fine lines, not outlines) -->
       <path d="M356 328 C351 360 351 400 355 432" fill="none" stroke="#c9bda4" stroke-width="1.6"/>
-      <path d="M382 306 C384 338 380 380 384 430 M440 306 C446 340 448 380 446 430 M412 304 C412 344 414 380 412 432" fill="none" stroke="#d8ccb4" stroke-width="1.4"/>
+      <path d="M386 312 C380 340 386 372 382 400 M438 312 C446 338 442 372 448 400" fill="none" stroke="#d3c6ac" stroke-width="1.3"/>
+      <path d="M404 330 C398 350 402 372 398 392 M424 336 C430 356 426 376 430 396" fill="none" stroke="#e0d5bf" stroke-width="1.1"/>
+      <path d="M370 318 C384 312 400 310 412 310 C428 310 446 314 458 322" fill="none" stroke="#ddd1b9" stroke-width="1.2"/>
       <path d="M478 332 C486 344 496 354 506 360" fill="none" stroke="#d8ccb4" stroke-width="1.3"/>
       <path d="M486 350 C490 356 494 360 500 364" fill="none" stroke="#c9bda4" stroke-width="1.2"/>
       <!-- red sash with tassels, and the embroidered hem below it -->
-      <path d="M356 404 C388 412 432 412 470 404 L470 414 C432 422 388 422 356 414 Z" fill="#b3302a" stroke-width="1.4"/>
-      <path d="M358 409 C390 416 430 416 468 409" fill="none" stroke="#e8b34a" stroke-width="1.1" stroke-dasharray="3 4"/>
-      <path d="M364 414 C360 424 360 434 362 442 M370 415 C368 425 369 436 371 444" fill="none" stroke="#b3302a" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M357 440 l5 10 l5 -10 Z M366 442 l5 10 l5 -10 Z" fill="#b3302a" stroke-width="1.1"/>
-      ${crossStitchRow(362, 464, 426, "#b3302a")}
+      <!-- embroidered hem below the sash -->
+      <path d="M356 414 C388 422 432 422 470 414 L469 432 C432 440 388 440 356 432 Z" fill="#f8f3e6" stroke="none"/>
+      <path d="M358 418 C390 425 430 425 468 418 M358 430 C390 437 430 437 468 430" fill="none" stroke="#b3302a" stroke-width="1"/>
+      ${folkBand(362, 464, 425, { size: 2.6 })}
+      <!-- woven red sash, knotted on his left side with fringed tassels -->
+      <path d="M356 402 C388 410 432 410 470 402 L470 414 C432 422 388 422 356 414 Z" fill="#b3302a" stroke-width="1.4"/>
+      <path d="M357 406 C389 413 431 413 469 406 M357 410 C389 417 431 417 469 410" fill="none" stroke="#8a2018" stroke-width="0.8"/>
+      <path d="M360 408 C392 415 428 415 466 408" fill="none" stroke="#e8b34a" stroke-width="0.9" stroke-dasharray="2 3"/>
+      <ellipse cx="366" cy="409" rx="5" ry="4.5" fill="#a82a22" stroke-width="1.2"/>
+      <path d="M363 412 C360 420 358 428 359 436 M368 412 C368 420 369 428 371 436" fill="none" stroke="#b3302a" stroke-width="2.6"/>
+      <path d="M356 436 l1 6 M358 436 l0 7 M360 436 l-1 6 M369 436 l1 6 M371 436 l0 7 M373 436 l-1 6" stroke="#b3302a" stroke-width="1"/>
       <!-- embroidered cuff on the hanging arm, and his hand at her waist -->
       <path d="M337 424 C343 430 351 430 356 426" fill="none" stroke="#b3302a" stroke-width="2.6"/>
       <path d="M536 362 C536 368 538 372 540 374" fill="none" stroke="#b3302a" stroke-width="2.4"/>
       <path d="M540 361 C548 358 556 362 555 369 C554 375 546 376 542 373 Z" fill="#e2c19c" stroke-width="1.3"/>
       <path d="M547 362 C550 365 551 368 550 372" fill="none" stroke="#b98f68" stroke-width="1"/>
       <!-- embroidered stand collar -->
-      <path d="M396 297 C405 303 421 303 430 297 L431 305 C421 311 405 311 395 305 Z" fill="#b3302a" stroke-width="1.4"/>
-      ${crossStitchRow(400, 427, 302, "#f1d28a")}`;
+      <path d="M396 297 C405 303 421 303 430 297 L431 306 C421 312 405 312 395 306 Z" fill="#b3302a" stroke-width="1.3"/>
+      ${folkBand(399, 428, 303, { diamond: "#f1d28a", dot: "#f8f3e6", zigzag: false, size: 2 })}`;
   }
 
   function sonyaHead() {
+    const random = createRandom(77);
+    const head = { x: 488, y: 294 };
+    const capStrands = [];
+    const tones = ["#c8902e", "#d9a640", "#e4b448", "#b07c26", "#f0ce6c"];
+    for (let i = 0; i < 26; i += 1) {
+      const t = i / 25;
+      const sx = head.x - 13 + t * 26;
+      capStrands.push(`<path d="M${(head.x - 4 + t * 6).toFixed(1)} ${(head.y - 17).toFixed(1)} Q${(sx + 2).toFixed(1)} ${(head.y - 6).toFixed(1)} ${(sx + 6).toFixed(1)} ${(head.y + 14 + random() * 4).toFixed(1)}" stroke="${tones[i % tones.length]}" stroke-width="${(0.9 + random() * 0.9).toFixed(1)}"/>`);
+    }
     return `
-      <!-- head resting against his shoulder, ribbon in her hair -->
+      <!-- her head, covered in hair, resting against his shoulder -->
       <g transform="rotate(-22 488 296)">
-        <ellipse cx="488" cy="294" rx="16" ry="18" fill="#dcae46"/>
-        <path d="M476 288 C482 280 494 278 501 286 M478 298 C486 293 496 294 501 300" fill="none" stroke="#b78a2e" stroke-width="1.3"/>
-        <path d="M486 306 l-8 6 l3 -9 Z M490 306 l8 6 l-3 -9 Z" fill="#fbf2dc" stroke-width="1.1"/>
-        <circle cx="488" cy="306" r="2.4" fill="#fbf2dc" stroke-width="1.1"/>
+        <ellipse cx="488" cy="294" rx="16" ry="18" fill="url(#ep-hair)"/>
+        <clipPath id="ep-her-head-clip"><ellipse cx="488" cy="294" rx="16" ry="18"/></clipPath>
+        <g clip-path="url(#ep-her-head-clip)" fill="none" stroke-linecap="round" stroke="none">${capStrands.join("")}</g>
+        <path d="M480 280 C484 277 490 276 494 278" fill="none" stroke="#fbe7a6" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- small pale-blue bow where her hair is gathered -->
+        <path d="M497 302 C491 296 486 298 488 303 C489 307 494 306 497 304 Z" fill="#b4d1ec" stroke-width="1.1"/>
+        <path d="M497 302 C503 296 508 299 506 304 C504 308 499 306 497 304 Z" fill="#9cc0e2" stroke-width="1.1"/>
+        <circle cx="497" cy="303" r="1.8" fill="#9cc0e2" stroke-width="1"/>
       </g>
-      <!-- hair: a soft under-layer falling down her back, then many strands
-           lifting in the wind (built in hairStrands) -->
-      <g class="epilogue-hair">
-        <path d="M496 300 C506 296 518 298 528 304 C540 310 552 310 566 306 C556 314 548 322 548 332 C542 344 532 354 522 358 C512 360 506 352 504 342 C502 328 498 314 496 300 Z" fill="url(#ep-hair)"/>
-        <path d="M502 308 C510 318 514 332 516 350 M508 304 C518 314 526 326 530 344" fill="none" stroke="#b07c26" stroke-width="1.2"/>
-        <path d="M500 304 C508 314 510 326 510 340" fill="none" stroke="#fbe7a6" stroke-width="1.4"/>
+      <!-- locks falling down her back -->
+      <g class="epilogue-hair" fill="none" stroke-linecap="round">
+        ${hairFall(createRandom(91))}
       </g>
-      ${hairStrands(createRandom(29))}
-    `;
+      <!-- locks streaming in the wind -->
+      ${hairStrands(createRandom(29))}`;
   }
 
+  // Locks of hair hanging down her back from the gathering point.
+  function hairFall(random) {
+    const paths = [];
+    const tones = ["#c8902e", "#d19a36", "#e4b448", "#eec65e", "#b07c26"];
+    for (let i = 0; i < 26; i += 1) {
+      const sx = 498 + random() * 10;
+      const sy = 300 + random() * 8;
+      const ex = 506 + random() * 22;
+      const ey = 340 + random() * 24;
+      paths.push(`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} C${(sx + 4).toFixed(1)} ${(sy + 14).toFixed(1)} ${(ex - 6).toFixed(1)} ${(ey - 16).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${tones[i % tones.length]}" stroke-width="${(1.4 + random() * 2.2).toFixed(1)}"/>`);
+    }
+    return paths.join("");
+  }
+
+  // Back of his head: hair drawn as strands swirling out from a crown whorl,
+  // with uneven tufts at the nape and over the ears.
   function raskolnikovHead() {
+    const random = createRandom(512);
+    const crown = { x: 416, y: 236 };
+    const strands = [];
+    const tones = ["#2e1c12", "#3d2618", "#523422", "#6b4630", "#24150c"];
+    for (let i = 0; i < 46; i += 1) {
+      const angle = (i / 46) * Math.PI * 2 + random() * 0.2;
+      const length = 18 + random() * 14;
+      const ex = crown.x + Math.cos(angle) * length * 0.95;
+      const ey = crown.y + Math.sin(angle) * length * 1.15 + 6;
+      const cx = crown.x + Math.cos(angle + 0.3) * length * 0.55;
+      const cy = crown.y + Math.sin(angle + 0.3) * length * 0.6 + 4;
+      strands.push(`<path d="M${(crown.x + Math.cos(angle) * 2).toFixed(1)} ${(crown.y + Math.sin(angle) * 2).toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${tones[i % tones.length]}" stroke-width="${(1 + random() * 1.3).toFixed(1)}"/>`);
+    }
     return `
-      <!-- round head tilted toward her, tousled dark hair, ears showing -->
       <g transform="translate(1 10) rotate(8 413 250)">
-        <ellipse cx="391" cy="256" rx="4.2" ry="6.5" fill="#e2c19c"/>
-        <ellipse cx="435" cy="256" rx="4.2" ry="6.5" fill="#e2c19c"/>
-        <path d="M391 252 C389 231 400 221 413 221 C426 221 437 231 435 252 C435 263 431 271 425 275 C421 271 419 277 413 277 C407 277 405 271 401 275 C395 271 391 263 391 252 Z" fill="url(#ep-hair-dark)"/>
-        <path d="M397 237 C403 229 415 227 425 233 M399 250 C407 244 419 244 429 250 M403 263 C409 259 417 259 423 263" fill="none" stroke="#24150c" stroke-width="1.4" stroke-linecap="round"/>
-        <path d="M410 221 C412 215 420 214 424 219 M402 224 C402 218 408 216 411 219" fill="none" stroke="#3a2416" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="391.5" cy="257" rx="3.8" ry="6" fill="#dcb892"/>
+        <ellipse cx="434.5" cy="257" rx="3.8" ry="6" fill="#dcb892"/>
+        <path d="M390.5 254 C390 233 400 222 413 222 C426 222 436 233 435.5 254 C435.5 262 433 268 429 272 L426 268 L424 274 L420 269 L417 275 L413 270 L409 275 L406 269 L402 274 L400 268 L397 272 C393 268 390.5 262 390.5 254 Z" fill="url(#ep-hair-dark)"/>
+        <g fill="none" stroke-linecap="round" stroke="none">
+          <clipPath id="ep-his-hair-clip"><path d="M390.5 254 C390 233 400 222 413 222 C426 222 436 233 435.5 254 C435.5 262 433 268 429 272 L426 268 L424 274 L420 269 L417 275 L413 270 L409 275 L406 269 L402 274 L400 268 L397 272 C393 268 390.5 262 390.5 254 Z"/></clipPath>
+          <g clip-path="url(#ep-his-hair-clip)">${strands.join("")}</g>
+        </g>
+        <path d="M399 232 C404 228 409 226 414 226" fill="none" stroke="#8a6044" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+        <path d="M390 250 C388 246 389 242 391 240 M436 250 C438 246 437 242 435 240" fill="none" stroke="#3d2618" stroke-width="1.6" stroke-linecap="round"/>
       </g>`;
   }
 
@@ -645,7 +720,6 @@
     ${sonyaHead()}
     ${raskolnikovHead()}
   </g>
-  ${rimLights()}
 
   <!-- long grass and wildflowers in front, hiding where they sit -->
   ${buildGrass(random, { count: 90, minHeight: 22, maxHeight: 46, yJitter: 16, yOffset: 40, width: 2.8, fills: ["#3f7c34", "#4f9140", "#66a84c", "#86c262", "#a9d36e"], xMin: 310, xMax: 620 })}
