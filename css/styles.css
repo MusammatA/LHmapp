@@ -5567,3 +5567,32 @@ body {
     animation: none !important;
   }
 }
+
+/* Slow stroll to the Next button on every slide, then wait there */
+.story-street__walker {
+  transition: left 9s linear;
+}
+
+.story-street__walker.is-walking,
+.story-street__walker.is-waiting {
+  left: calc(100% - 70px);
+}
+
+.is-walking .mystery-figure__leg--left {
+  animation-duration: 0.75s;
+}
+
+.is-walking .mystery-figure__leg--right {
+  animation-duration: 0.75s;
+}
+
+.is-walking .mystery-figure__body {
+  animation-duration: 0.375s;
+}
+
+@media (max-width: 720px) {
+  .story-street__walker.is-walking,
+  .story-street__walker.is-waiting {
+    left: calc(100% - 54px);
+  }
+}

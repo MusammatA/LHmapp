@@ -1292,39 +1292,28 @@
       });
     }
 
-    function startStreetWalk() {
-      if (!walkerElement) {
-        return;
-      }
-
-      walkerElement.classList.remove("is-returning");
-      walkerElement.classList.add("is-walking");
-    }
-
-    function returnStreetWalker() {
-      if (!walkerElement || !walkerElement.classList.contains("is-walking")) {
-        return;
-      }
-
-      walkerElement.classList.remove("is-walking");
-      walkerElement.classList.add("is-returning");
-    }
-
+    // On every slide the figure starts at the left and slowly strolls (still
+    // smoking) to the Next button, then waits there until the reader moves on.
     function resetStreetWalker() {
       if (!walkerElement) {
         return;
       }
 
       walkerElement.classList.add("is-resetting");
-      walkerElement.classList.remove("is-walking", "is-returning");
+      walkerElement.classList.remove("is-walking", "is-waiting", "is-returning");
       void walkerElement.offsetWidth;
       walkerElement.classList.remove("is-resetting");
+
+      globalScope.requestAnimationFrame(() => {
+        walkerElement.classList.add("is-walking");
+      });
     }
 
     if (walkerElement) {
       walkerElement.addEventListener("transitionend", (transitionEvent) => {
-        if (transitionEvent.propertyName === "left" && walkerElement.classList.contains("is-returning")) {
-          walkerElement.classList.remove("is-returning");
+        if (transitionEvent.propertyName === "left" && walkerElement.classList.contains("is-walking")) {
+          walkerElement.classList.remove("is-walking");
+          walkerElement.classList.add("is-waiting");
         }
       });
     }
@@ -2096,13 +2085,6 @@
       }
 
       buildJumpBar();
-
-      ["mouseenter", "focus", "touchstart"].forEach((eventName) => {
-        elements.storyNextButton.addEventListener(eventName, startStreetWalk, { passive: true });
-      });
-      ["mouseleave", "blur"].forEach((eventName) => {
-        elements.storyNextButton.addEventListener(eventName, returnStreetWalker);
-      });
 
       if (elements.storyDetailsElement) {
         elements.storyDetailsElement.addEventListener("toggle", () => {
