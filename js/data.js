@@ -306,9 +306,10 @@
       ]),
       locationName: "Nikolaevsky Bridge",
       mapLabel: "Nikolaevsky Bridge",
-      address: "Voznesenskiy Most, Voznesensky Ave, 23, St Petersburg, Russia, 190000",
-      lat: 59.9264715,
-      lng: 30.3081607,
+      // Nikolaevsky Bridge over the Neva (today the Blagoveshchensky Bridge).
+      address: "Blagoveshchensky Bridge (formerly Nikolaevsky Bridge), over the Neva, St. Petersburg, Russia",
+      lat: 59.9347,
+      lng: 30.29,
       dayRange: "Day 7–9",
       timelineStartDay: 7,
       timelineEndDay: 9,
@@ -331,9 +332,11 @@
       ]),
       locationName: "Woman in Canal",
       mapLabel: "Bridge after conflict with Razumikhin",
-      address: "34 Voznesensky Ave, St. Petersburg, Russia",
-      lat: 59.9256,
-      lng: 30.3074,
+      // The bridge over the canal where he watches the woman jump, commonly
+      // identified as the Voznesensky Bridge over the Yekaterininsky Canal.
+      address: "Voznesensky Bridge over the Griboyedov (Yekaterininsky) Canal, St. Petersburg, Russia",
+      lat: 59.9264715,
+      lng: 30.3081607,
       dayRange: "Day 8–10",
       timelineStartDay: 8,
       timelineEndDay: 10,
