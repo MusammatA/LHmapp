@@ -4842,3 +4842,69 @@ body {
     top: 84px;
   }
 }
+
+/* About Developer: photo + links */
+.developer-profile {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 24px;
+}
+
+.developer-profile__photo {
+  display: block;
+  width: 160px;
+  height: 160px;
+  border: 3px solid #b9d9eb;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  box-shadow: 0 10px 24px rgba(20, 50, 70, 0.2);
+}
+
+.developer-profile__text {
+  display: grid;
+  gap: 8px;
+}
+
+.developer-profile__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.developer-profile__link {
+  padding: 8px 18px;
+  border: 1px solid rgba(70, 120, 150, 0.45);
+  border-radius: 999px;
+  background: #b9d9eb;
+  color: #1b3644;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.developer-profile__link:hover {
+  background: #a6cee4;
+  transform: translateY(-1px);
+}
+
+.developer-profile__link:focus-visible {
+  outline: 2px solid #1b3644;
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .developer-profile {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .developer-profile__links {
+    justify-content: center;
+  }
+}
