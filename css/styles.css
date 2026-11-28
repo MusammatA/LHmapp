@@ -135,7 +135,7 @@ body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: #161515;
+  background: #ffffff;
   transition:
     filter var(--map-transition-ms) var(--transition-ease),
     opacity var(--map-transition-ms) var(--transition-ease),
@@ -2535,7 +2535,7 @@ body {
 }
 
 .leaflet-container {
-  background: #171412;
+  background: #ffffff;
   font-family: var(--font-body);
 }
 
@@ -3883,4 +3883,10 @@ body {
   background: #ffffff;
   color: var(--color-text);
   box-shadow: 0 8px 16px rgba(20, 50, 70, 0.1);
+}
+
+/* White, minimal basemap: wash the OpenStreetMap tiles out to white/light grey.
+   Only the tile layer is filtered, so markers, paths and labels keep their colors. */
+.leaflet-tile-pane {
+  filter: grayscale(1) brightness(1.12) contrast(0.82);
 }
