@@ -15,6 +15,7 @@
   const BUILDING_PANE = "buildingPane";
   const DECOR_PANE = "decorPane";
   const ROAD_PANE = "roadPane";
+  const RUSTLE_PANE = "rustlePane";
   const BUILDING_ICON_SIZE = Object.freeze([44, 44]);
   // Building stands just above its dot so the coloured dot stays visible.
   const BUILDING_ICON_ANCHOR = Object.freeze([22, 50]);
@@ -686,11 +687,15 @@
 
       this.tileLayer = globalScope.L.tileLayer(TILE_LAYER_URL, {
         attribution: TILE_LAYER_ATTRIBUTION,
+        // Lets the page read tile colours (OpenStreetMap allows this) so the
+        // cursor effect knows whether it is over land or water.
+        crossOrigin: "anonymous",
         maxZoom: 19
       }).addTo(this.map);
 
       this.ensureStoryPathPane();
       this.setInteractivity(this.interactionEnabled);
+      this.initGrassRustle();
 
       const bounds = [];
 
@@ -830,6 +835,103 @@
           }
         });
       }
+    }
+
+    // Fairy-tale meadow: as the cursor moves over land, little clumps of grass
+    // spring up and sway around it, leaning the way the cursor is moving; over
+    // water it leaves ripples instead.
+    initGrassRustle() {
+      const prefersReducedMotion = globalScope.matchMedia
+        && globalScope.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const hasFinePointer = globalScope.matchMedia
+        && globalScope.matchMedia("(pointer: fine)").matches;
+
+      if (prefersReducedMotion || !hasFinePointer) {
+        return;
+      }
+
+      const pane = this.map.createPane(RUSTLE_PANE);
+      pane.style.zIndex = "370";
+      pane.style.pointerEvents = "none";
+
+      const tileCanvases = new WeakMap();
+      let lastSpawn = null;
+      let activeCount = 0;
+
+      const sampleTile = (clientX, clientY) => {
+        const tile = document.elementsFromPoint(clientX, clientY)
+          .find((element) => element.classList && element.classList.contains("leaflet-tile"));
+
+        if (!tile || !tile.complete || !tile.naturalWidth) {
+          return null;
+        }
+
+        try {
+          let canvas = tileCanvases.get(tile);
+
+          if (!canvas || canvas.dataset.src !== tile.src) {
+            canvas = document.createElement("canvas");
+            canvas.width = tile.naturalWidth;
+            canvas.height = tile.naturalHeight;
+            canvas.dataset.src = tile.src;
+            canvas.getContext("2d", { willReadFrequently: true }).drawImage(tile, 0, 0);
+            tileCanvases.set(tile, canvas);
+          }
+
+          const rect = tile.getBoundingClientRect();
+          const x = Math.floor(((clientX - rect.left) / rect.width) * canvas.width);
+          const y = Math.floor(((clientY - rect.top) / rect.height) * canvas.height);
+          const [r, g, b] = canvas.getContext("2d").getImageData(x, y, 1, 1).data;
+          return { r, g, b };
+        } catch (error) {
+          return null;
+        }
+      };
+
+      const spawn = (layerPoint, kind, lean) => {
+        if (activeCount > 36) {
+          return;
+        }
+
+        const element = document.createElement("div");
+        element.className = kind === "water" ? "meadow-ripple" : "meadow-grass";
+        element.style.setProperty("--lean", `${lean}deg`);
+        element.style.setProperty("--grass-scale", String(0.8 + Math.random() * 0.6));
+        element.innerHTML = kind === "water"
+          ? '<svg viewBox="0 0 40 20" aria-hidden="true"><ellipse cx="20" cy="10" rx="16" ry="6" fill="none" stroke="#e8f6ff" stroke-width="2"/></svg>'
+          : `<svg viewBox="0 0 30 30" aria-hidden="true"><g stroke="#2f7a32" stroke-width="2" stroke-linecap="round" fill="none"><path d="M15 29 Q13 18 8 12"/><path d="M15 29 Q15 16 15 7"/><path d="M15 29 Q17 18 22 12"/><path d="M15 29 Q11 22 5 20"/><path d="M15 29 Q19 22 25 20"/></g>${Math.random() < 0.35 ? '<circle cx="15" cy="6" r="2.4" fill="#ffffff" stroke="#c9a227" stroke-width="0.8"/>' : ""}</svg>`;
+        globalScope.L.DomUtil.setPosition(element, layerPoint.add([
+          Math.round((Math.random() - 0.5) * 18),
+          Math.round((Math.random() - 0.5) * 12)
+        ]));
+        pane.append(element);
+        activeCount += 1;
+        element.addEventListener("animationend", () => {
+          element.remove();
+          activeCount -= 1;
+        }, { once: true });
+      };
+
+      this.map.on("mousemove", (event) => {
+        const point = event.containerPoint;
+
+        if (lastSpawn && point.distanceTo(lastSpawn) < 22) {
+          return;
+        }
+
+        const dx = lastSpawn ? point.x - lastSpawn.x : 0;
+        lastSpawn = point;
+
+        const pixel = sampleTile(event.originalEvent.clientX, event.originalEvent.clientY);
+        const isWater = pixel && pixel.b - pixel.r > 30 && pixel.b > 180;
+        const lean = Math.max(-28, Math.min(28, dx * 0.9));
+
+        spawn(event.layerPoint, isWater ? "water" : "grass", lean);
+      });
+
+      this.map.on("mouseout", () => {
+        lastSpawn = null;
+      });
     }
 
     // A cartoon building sitting just above each story dot, drawn from the

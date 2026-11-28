@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=20261128n">
+  <link rel="stylesheet" href="css/styles.css?v=20261128p">
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -20,28 +20,27 @@
   >
 </head>
 <body>
-  <!-- Cartoon map colouring: blue water with waves, green grass with tufts and
-       rocks, dirt-tan streets and roads, warm brown buildings. Applied to the
+  <!-- Cartoon map colouring: blue water with drifting waves and swirls, all land
+       a fairy-tale meadow with grass tufts, flowers and pebbles, dirt-tan roads. Applied to the
        OpenStreetMap tiles in css/styles.css. -->
   <svg class="cartoon-map-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
   <filter id="cartoon-map" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feColorMatrix in="SourceGraphic" type="matrix" result="lum" values="0.3 0.59 0.11 0 0  0.3 0.59 0.11 0 0  0.3 0.59 0.11 0 0  0 0 0 1 0"/>
     <feComponentTransfer in="lum" result="land">
-      <feFuncR type="table" tableValues="0.220 0.223 0.226 0.228 0.231 0.234 0.237 0.240 0.243 0.245 0.248 0.251 0.254 0.257 0.260 0.262 0.265 0.268 0.271 0.274 0.276 0.279 0.282 0.285 0.288 0.291 0.293 0.296 0.299 0.302 0.305 0.307 0.310 0.313 0.316 0.319 0.322 0.324 0.327 0.330 0.333 0.336 0.339 0.341 0.344 0.347 0.350 0.353 0.355 0.358 0.368 0.388 0.408 0.427 0.447 0.467 0.487 0.506 0.526 0.546 0.592 0.644 0.696 0.748 0.800 0.822 0.844 0.867 0.897 0.930 0.930 0.930 0.853 0.659 0.616 0.611 0.606 0.601 0.694 0.812 0.930"/>
-      <feFuncG type="table" tableValues="0.140 0.142 0.144 0.146 0.148 0.150 0.152 0.154 0.156 0.158 0.160 0.162 0.164 0.166 0.168 0.170 0.172 0.174 0.176 0.178 0.180 0.182 0.184 0.186 0.188 0.190 0.192 0.194 0.196 0.198 0.200 0.203 0.205 0.207 0.209 0.211 0.213 0.215 0.217 0.219 0.221 0.223 0.225 0.227 0.229 0.231 0.233 0.235 0.237 0.239 0.246 0.260 0.275 0.290 0.304 0.319 0.333 0.348 0.362 0.377 0.417 0.462 0.508 0.554 0.600 0.633 0.667 0.700 0.753 0.821 0.824 0.828 0.823 0.804 0.800 0.800 0.800 0.800 0.811 0.826 0.840"/>
-      <feFuncB type="table" tableValues="0.080 0.081 0.082 0.084 0.085 0.086 0.087 0.088 0.090 0.091 0.092 0.093 0.095 0.096 0.097 0.098 0.099 0.101 0.102 0.103 0.104 0.105 0.107 0.108 0.109 0.110 0.111 0.113 0.114 0.115 0.116 0.118 0.119 0.120 0.121 0.122 0.124 0.125 0.126 0.127 0.128 0.130 0.131 0.132 0.133 0.134 0.136 0.137 0.138 0.139 0.143 0.152 0.160 0.168 0.177 0.185 0.193 0.202 0.210 0.218 0.250 0.287 0.325 0.362 0.400 0.428 0.456 0.483 0.533 0.601 0.609 0.616 0.570 0.445 0.416 0.411 0.406 0.401 0.463 0.541 0.620"/>
+      <feFuncR type="table" tableValues="0.120 0.121 0.123 0.124 0.126 0.128 0.129 0.131 0.132 0.134 0.135 0.137 0.138 0.139 0.141 0.142 0.144 0.145 0.147 0.148 0.150 0.151 0.153 0.154 0.156 0.158 0.159 0.161 0.162 0.163 0.165 0.166 0.168 0.169 0.171 0.172 0.174 0.175 0.177 0.178 0.180 0.194 0.208 0.222 0.236 0.250 0.264 0.278 0.292 0.307 0.321 0.335 0.349 0.366 0.394 0.422 0.450 0.478 0.506 0.534 0.541 0.542 0.543 0.544 0.545 0.546 0.547 0.548 0.548 0.549 0.550 0.551 0.552 0.553 0.554 0.555 0.556 0.557 0.558 0.559 0.560"/>
+      <feFuncG type="table" tableValues="0.220 0.223 0.226 0.228 0.231 0.234 0.236 0.239 0.242 0.245 0.247 0.250 0.253 0.256 0.259 0.261 0.264 0.267 0.270 0.272 0.275 0.278 0.281 0.283 0.286 0.289 0.291 0.294 0.297 0.300 0.302 0.305 0.308 0.311 0.314 0.316 0.319 0.322 0.325 0.327 0.330 0.351 0.372 0.393 0.414 0.435 0.457 0.478 0.499 0.520 0.541 0.562 0.583 0.606 0.636 0.665 0.695 0.725 0.754 0.784 0.791 0.792 0.793 0.794 0.795 0.796 0.797 0.798 0.798 0.799 0.800 0.801 0.802 0.803 0.804 0.805 0.806 0.807 0.808 0.809 0.810"/>
+      <feFuncB type="table" tableValues="0.100 0.101 0.103 0.104 0.105 0.106 0.107 0.109 0.110 0.111 0.113 0.114 0.115 0.116 0.117 0.119 0.120 0.121 0.122 0.124 0.125 0.126 0.128 0.129 0.130 0.131 0.133 0.134 0.135 0.136 0.138 0.139 0.140 0.141 0.142 0.144 0.145 0.146 0.147 0.149 0.150 0.162 0.173 0.185 0.197 0.209 0.220 0.232 0.244 0.255 0.267 0.279 0.291 0.303 0.321 0.338 0.355 0.372 0.389 0.407 0.410 0.411 0.411 0.412 0.412 0.413 0.413 0.414 0.414 0.415 0.415 0.416 0.416 0.417 0.417 0.418 0.418 0.419 0.419 0.420 0.420"/>
     </feComponentTransfer>
     <feColorMatrix in="SourceGraphic" type="matrix" result="greenMask" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -16 20 -4 0 -1.4"/>
-    <feFlood flood-color="#7cc46a" result="greenFill"/>
+    <feFlood flood-color="#76c25c" result="greenFill"/>
     <feComposite in="greenFill" in2="greenMask" operator="in" result="green"/>
     <feColorMatrix in="SourceGraphic" type="matrix" result="roadMask" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 17.7 3.3 0 -29"/>
     <feFlood flood-color="#e9d3a2" result="roadFill"/>
     <feComposite in="roadFill" in2="roadMask" operator="in" result="road"/>
     <feColorMatrix in="SourceGraphic" type="matrix" result="roadMask2" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  8 8 -16 0 -2.6"/>
     <feComposite in="roadFill" in2="roadMask2" operator="in" result="road2"/>
-    <feImage href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cg%20stroke%3D%22%233f8a3a%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%20opacity%3D%220.7%22%3E%3Cpath%20d%3D%22M10%2020%20l-2%20-5%20M12%2020%20l0%20-6%20M14%2020%20l2%20-5%22/%3E%3Cpath%20d%3D%22M44%2050%20l-2%20-5%20M46%2050%20l0%20-6%20M48%2050%20l2%20-5%22/%3E%3C/g%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2216%22%20rx%3D%224%22%20ry%3D%222.6%22%20fill%3D%22%239a958a%22%20stroke%3D%22%235f5a50%22%20stroke-width%3D%220.8%22/%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%2248%22%20rx%3D%222.6%22%20ry%3D%221.8%22%20fill%3D%22%23a8a397%22%20stroke%3D%22%235f5a50%22%20stroke-width%3D%220.7%22/%3E%3C/svg%3E" x="0" y="0" width="64" height="64" result="grassTile"/>
+    <feImage href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2272%22%20height%3D%2272%22%3E%3Cg%20stroke%3D%22%232f7a32%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M9%2022%20q-1%20-5%20-4%20-7%20M11%2022%20q0%20-6%200%20-9%20M13%2022%20q1%20-5%204%20-7%22/%3E%3Cpath%20d%3D%22M47%2054%20q-1%20-5%20-4%20-7%20M49%2054%20q0%20-6%200%20-9%20M51%2054%20q1%20-5%204%20-7%22/%3E%3Cpath%20d%3D%22M58%2018%20q-1%20-4%20-3%20-5%20M60%2018%20q0%20-5%200%20-7%20M62%2018%20q1%20-4%203%20-5%22/%3E%3Cpath%20d%3D%22M24%2062%20q-1%20-4%20-3%20-5%20M26%2062%20q0%20-5%200%20-7%22/%3E%3C/g%3E%3Cg%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2228%22%20r%3D%221.6%22%20fill%3D%22%23ffffff%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2228%22%20r%3D%220.7%22%20fill%3D%22%23f2c23a%22/%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2244%22%20r%3D%221.4%22%20fill%3D%22%23f7e36a%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2244%22%20r%3D%221.3%22%20fill%3D%22%23f6a7c1%22/%3E%3C/g%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2210%22%20rx%3D%223.4%22%20ry%3D%222.2%22%20fill%3D%22%23a7a296%22%20stroke%3D%22%235f5a50%22%20stroke-width%3D%220.7%22/%3E%3C/svg%3E" x="0" y="0" width="64" height="64" result="grassTile"/>
     <feTile in="grassTile" result="grassPattern"/>
-    <feComposite in="grassPattern" in2="greenMask" operator="in" result="grassOnGreen"/>
     <feColorMatrix in="SourceGraphic" type="matrix" result="waterMask" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -10 0 10 0 -0.6"/>
     <feFlood flood-color="#4f9fd9" result="waterFill"/>
     <feComposite in="waterFill" in2="waterMask" operator="in" result="water"/>
@@ -53,7 +52,7 @@
     <feMerge>
       <feMergeNode in="land"/>
       <feMergeNode in="green"/>
-      <feMergeNode in="grassOnGreen"/>
+      <feMergeNode in="grassPattern"/>
       <feMergeNode in="road"/>
       <feMergeNode in="road2"/>
       <feMergeNode in="water"/>
@@ -61,6 +60,7 @@
     </feMerge>
   </filter>
 </svg>
+
 
 
   <main class="map-page is-intro-active" aria-label="Map of Raskolnikov's locations">
@@ -157,7 +157,7 @@
           </p>
           <ul class="info-drawer__list">
             <li>Click <strong>Start</strong> to enter the narrative slideshow from the beginning, or click any numbered map marker to jump directly to that scene. If you leave partway, the button changes to <strong>Continue</strong> so you can pick up where you stopped.</li>
-            <li>The map is drawn like a storybook game board: each of the 13 points has a little building based on how the novel describes the place, joined by a dirt road in story order. Keep an eye on the water for a whale, and on the sky for gusts of wind.</li>
+            <li>The map is drawn like a storybook game board: each of the 13 points has a little building based on how the novel describes the place, joined by a dirt road in story order. Move your cursor across the meadow and the grass springs up and sways (over water it ripples). Keep an eye on the water for a whale, and on the sky for gusts of wind.</li>
             <li>When the map is zoomed out, labels show only their number; hover over one (or zoom in) to see the place name.</li>
             <li>The little figure in the top hat and trench coat marks where you are in the story; in story mode he strolls along the street to the <strong>Next</strong> button and waits there for you. The <strong>Quest Log</strong> (top right) tracks how many of the 13 points you have discovered and which of the 5 phases you have unlocked; a pop-up appears each time you unlock a new phase.</li>
             <li>Click <strong>Zoom Out</strong> to reveal all mapped locations, including the Columbia Literature Humanities pin.</li>
@@ -497,10 +497,10 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
   ></script>
-  <script defer src="js/data.js?v=20261128n"></script>
-  <script defer src="js/figure.js?v=20261128n"></script>
-  <script defer src="js/buildings.js?v=20261128n"></script>
-  <script defer src="js/map.js?v=20261128n"></script>
-  <script defer src="js/app.js?v=20261128n"></script>
+  <script defer src="js/data.js?v=20261128p"></script>
+  <script defer src="js/figure.js?v=20261128p"></script>
+  <script defer src="js/buildings.js?v=20261128p"></script>
+  <script defer src="js/map.js?v=20261128p"></script>
+  <script defer src="js/app.js?v=20261128p"></script>
 </body>
 </html>
