@@ -315,47 +315,7 @@
     return `<g stroke="#4f7d3c" stroke-width="1.3" fill="none" stroke-linecap="round">${blades.join("")}</g>`;
   }
 
-  // Sonya's hair: seven locks, each a bundle of fine strands that share the
-  // same S-shaped wave, so the hair flows together in the wind instead of
-  // looking like loose straw. Each lock has a darker body and lighter
-  // strands on top that fan out slightly toward the tips.
-  function hairStrands(random) {
-    const bodyColors = ["#c8902e", "#d19a36", "#bf8a2c", "#cf9a3a", "#c48e30", "#d6a240", "#ba8428"];
-    const strandColors = ["#e4b448", "#eec65e", "#f6dc8a", "#dcaa42", "#fbe7a6"];
-    const groups = [[], [], []];
 
-    for (let lock = 0; lock < 7; lock += 1) {
-      // start points spread around the back of her head (top to nape)
-      const angle = -1.2 + lock * 0.36;
-      const sx = 488 + Math.cos(angle) * 13 + 4;
-      const sy = 296 + Math.sin(angle) * 15;
-      const reach = 128 - lock * 9 + random() * 10;
-      const sag = 10 + lock * 5;
-      const lift = 8 - lock * 1.5;
-      const wave = (lock % 2 ? 1 : -1) * (10 + random() * 4);
-      const ex = sx + reach;
-      const ey = sy + sag * 0.45 - lift;
-      const lockPath = (o, spreadEnd) => `M${(sx + o * 0.3).toFixed(1)} ${(sy + o * 0.4).toFixed(1)} C${(sx + 26).toFixed(1)} ${(sy + sag + o).toFixed(1)} ${(sx + reach * 0.55).toFixed(1)} ${(sy + sag * 0.35 + wave + o * 1.4).toFixed(1)} ${(ex + spreadEnd * 0.4).toFixed(1)} ${(ey + spreadEnd).toFixed(1)}`;
-
-      const group = groups[lock % 3];
-      group.push(`<path d="${lockPath(0, 0)}" stroke="${bodyColors[lock]}" stroke-width="6.5"/>`);
-
-      for (let strand = 0; strand < 7; strand += 1) {
-        const offset = (strand - 3) * 1.1;
-        const spreadEnd = (strand - 3) * (1.6 + random() * 1.2);
-        group.push(`<path d="${lockPath(offset, spreadEnd)}" stroke="${strandColors[Math.floor(random() * strandColors.length)]}" stroke-width="${(0.7 + random() * 0.9).toFixed(1)}"/>`);
-      }
-    }
-
-    // a few loose flyaway wisps beyond the locks
-    for (let i = 0; i < 6; i += 1) {
-      const sx = 590 + random() * 30;
-      const sy = 296 + random() * 26;
-      groups[i % 3].push(`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} q${(14 + random() * 10).toFixed(1)} ${(-4 + random() * 6).toFixed(1)} ${(28 + random() * 14).toFixed(1)} ${(-6 + random() * 8).toFixed(1)}" stroke="#eec65e" stroke-width="0.9"/>`);
-    }
-
-    return groups.map((strands, index) => `<g class="epilogue-hair epilogue-hair--strands-${index}" fill="none" stroke-linecap="round">${strands.join("")}</g>`).join("");
-  }
 
   // Both figures are drawn as single continuous silhouettes (so shoulders,
   // arms and bodies read as one connected shape), with folds, lacing and
@@ -461,48 +421,91 @@
       ${folkBand(399, 428, 303, { diamond: "#f1d28a", dot: "#f8f3e6", zigzag: false, size: 2 })}`;
   }
 
+  // Sonya's hair, drawn the way an illustrator would: a soft shaded mass for
+  // volume, then many very fine strands that follow the same flow inside it,
+  // lighter on top and darker underneath, with tapered tips that separate
+  // into wisps. The small blue bow is drawn last so it sits on top.
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const fmt = (n) => n.toFixed(1);
+
+  // A hair mass defined by an upper and a lower cubic curve.
+  function hairMass(upper, lower, fill) {
+    const [p0, p1, p2, p3] = upper;
+    const [q0, q1, q2, q3] = lower;
+    return `<path d="M${fmt(p0[0])} ${fmt(p0[1])} C${fmt(p1[0])} ${fmt(p1[1])} ${fmt(p2[0])} ${fmt(p2[1])} ${fmt(p3[0])} ${fmt(p3[1])}
+      L${fmt(q3[0])} ${fmt(q3[1])} C${fmt(q2[0])} ${fmt(q2[1])} ${fmt(q1[0])} ${fmt(q1[1])} ${fmt(q0[0])} ${fmt(q0[1])} Z" fill="${fill}" stroke="none"/>`;
+  }
+
+  // Fine strands interpolated between the mass's two edges.
+  function hairFlow(random, upper, lower, { count, tipJitter, waveJitter, light, dark, mid }) {
+    const strands = [];
+    for (let i = 0; i < count; i += 1) {
+      const f = Math.min(1, Math.max(0, (i + random() * 0.8) / count));
+      const pts = upper.map((p, k) => [lerp(p[0], lower[k][0], f), lerp(p[1], lower[k][1], f)]);
+      pts[1][1] += (random() - 0.5) * waveJitter;
+      pts[2][1] += (random() - 0.5) * waveJitter;
+      pts[3][0] += (random() - 0.6) * tipJitter;
+      pts[3][1] += (random() - 0.5) * tipJitter * 0.35;
+      const tone = f < 0.3 ? light : f > 0.7 ? dark : mid;
+      const color = tone[Math.floor(random() * tone.length)];
+      strands.push(`<path d="M${fmt(pts[0][0])} ${fmt(pts[0][1])} C${fmt(pts[1][0])} ${fmt(pts[1][1])} ${fmt(pts[2][0])} ${fmt(pts[2][1])} ${fmt(pts[3][0])} ${fmt(pts[3][1])}" stroke="${color}" stroke-width="${(0.45 + random() * 0.8).toFixed(2)}"/>`);
+    }
+    return strands.join("");
+  }
+
   function sonyaHead() {
     const random = createRandom(77);
     const head = { x: 488, y: 294 };
     const capStrands = [];
-    const tones = ["#c8902e", "#d9a640", "#e4b448", "#b07c26", "#f0ce6c"];
-    for (let i = 0; i < 26; i += 1) {
-      const t = i / 25;
-      const sx = head.x - 13 + t * 26;
-      capStrands.push(`<path d="M${(head.x - 4 + t * 6).toFixed(1)} ${(head.y - 17).toFixed(1)} Q${(sx + 2).toFixed(1)} ${(head.y - 6).toFixed(1)} ${(sx + 6).toFixed(1)} ${(head.y + 14 + random() * 4).toFixed(1)}" stroke="${tones[i % tones.length]}" stroke-width="${(0.9 + random() * 0.9).toFixed(1)}"/>`);
+    const capTones = ["#c8902e", "#d9a640", "#e4b448", "#b07c26", "#f0ce6c", "#e8bf58"];
+    for (let i = 0; i < 44; i += 1) {
+      const t = i / 43;
+      const sx = head.x - 14 + t * 28;
+      capStrands.push(`<path d="M${fmt(head.x - 5 + t * 8)} ${fmt(head.y - 17)} Q${fmt(sx + 2)} ${fmt(head.y - 6)} ${fmt(sx + 7)} ${fmt(head.y + 13 + random() * 4)}" stroke="${capTones[i % capTones.length]}" stroke-width="${(0.5 + random() * 0.7).toFixed(2)}"/>`);
     }
+
+    const light = ["#f6dc8a", "#fbe7a6", "#f0ce6c", "#eec65e"];
+    const mid = ["#e4b448", "#dcaa42", "#e8bf58", "#d9a640"];
+    const dark = ["#c8902e", "#b07c26", "#bf8a2c", "#a87224"];
+
+    // hair falling down her back
+    const fallUpper = [[497, 302], [500, 318], [504, 336], [507, 360]];
+    const fallLower = [[506, 300], [514, 316], [522, 334], [528, 356]];
+    // hair streaming out in the wind
+    const windUpper = [[495, 284], [530, 272], [572, 284], [640, 266]];
+    const windLower = [[500, 309], [532, 318], [578, 306], [626, 296]];
+
     return `
       <!-- her head, covered in hair, resting against his shoulder -->
       <g transform="rotate(-22 488 296)">
         <ellipse cx="488" cy="294" rx="16" ry="18" fill="url(#ep-hair)"/>
         <clipPath id="ep-her-head-clip"><ellipse cx="488" cy="294" rx="16" ry="18"/></clipPath>
         <g clip-path="url(#ep-her-head-clip)" fill="none" stroke-linecap="round" stroke="none">${capStrands.join("")}</g>
-        <path d="M480 280 C484 277 490 276 494 278" fill="none" stroke="#fbe7a6" stroke-width="1.8" stroke-linecap="round"/>
-        <!-- small pale-blue bow where her hair is gathered -->
-        <path d="M497 302 C491 296 486 298 488 303 C489 307 494 306 497 304 Z" fill="#b4d1ec" stroke-width="1.1"/>
-        <path d="M497 302 C503 296 508 299 506 304 C504 308 499 306 497 304 Z" fill="#9cc0e2" stroke-width="1.1"/>
-        <circle cx="497" cy="303" r="1.8" fill="#9cc0e2" stroke-width="1"/>
+        <path d="M480 280 C484 277 490 276 494 278" fill="none" stroke="#fbe7a6" stroke-width="1.6" stroke-linecap="round"/>
       </g>
-      <!-- locks falling down her back -->
-      <g class="epilogue-hair" fill="none" stroke-linecap="round">
-        ${hairFall(createRandom(91))}
-      </g>
-      <!-- locks streaming in the wind -->
-      ${hairStrands(createRandom(29))}`;
-  }
 
-  // Locks of hair hanging down her back from the gathering point.
-  function hairFall(random) {
-    const paths = [];
-    const tones = ["#c8902e", "#d19a36", "#e4b448", "#eec65e", "#b07c26"];
-    for (let i = 0; i < 26; i += 1) {
-      const sx = 498 + random() * 10;
-      const sy = 300 + random() * 8;
-      const ex = 506 + random() * 22;
-      const ey = 340 + random() * 24;
-      paths.push(`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} C${(sx + 4).toFixed(1)} ${(sy + 14).toFixed(1)} ${(ex - 6).toFixed(1)} ${(ey - 16).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${tones[i % tones.length]}" stroke-width="${(1.4 + random() * 2.2).toFixed(1)}"/>`);
-    }
-    return paths.join("");
+      <!-- hair falling down her back -->
+      <g class="epilogue-hair epilogue-hair--fall" fill="none" stroke-linecap="round" stroke="none">
+        ${hairMass(fallUpper, fallLower, "url(#ep-hair)")}
+        ${hairFlow(random, fallUpper, fallLower, { count: 60, tipJitter: 10, waveJitter: 4, light, mid, dark })}
+      </g>
+
+      <!-- hair streaming out in the wind: soft mass, then fine strands and wisps -->
+      <g class="epilogue-hair" fill="none" stroke-linecap="round" stroke="none">
+        ${hairMass([windUpper[0], windUpper[1], windUpper[2], [600, 276]], [windLower[0], windLower[1], windLower[2], [596, 302]], "url(#ep-hair)")}
+        ${hairFlow(random, windUpper, windLower, { count: 120, tipJitter: 44, waveJitter: 8, light, mid, dark })}
+      </g>
+      <g class="epilogue-hair epilogue-hair--wisp" fill="none" stroke-linecap="round" stroke="none">
+        ${hairFlow(random, [[560, 280], [590, 274], [620, 272], [664, 258]], [[566, 300], [596, 300], [626, 296], [660, 292]], { count: 24, tipJitter: 30, waveJitter: 10, light, mid, dark })}
+      </g>
+
+      <!-- small pale-blue bow where her hair is gathered, on top of the hair -->
+      <g transform="rotate(-22 499 299)" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round">
+        <path d="M499 299 C493 293 487 295 489 300 C490 304 495 303 499 301 Z" fill="#b4d1ec"/>
+        <path d="M499 299 C505 293 511 296 509 301 C507 305 502 303 499 301 Z" fill="#9cc0e2"/>
+        <path d="M498 301 L495 309 L498 308 L499 302 Z M500 301 L503 309 L500 308 Z" fill="#9cc0e2"/>
+        <circle cx="499" cy="300" r="1.9" fill="#9cc0e2"/>
+      </g>`;
   }
 
   // Back of his head: hair drawn as strands swirling out from a crown whorl,
